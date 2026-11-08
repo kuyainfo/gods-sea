@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>諸神之海｜投影</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d4a94c;--gold2:#f3d58a;--parch:#f3e6c4;--red:#a8322a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--parch);
+  font-family:'Noto Serif TC','Songti TC','PMingLiU','Microsoft JhengHei',serif;cursor:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#070b22}
+#cv{position:absolute;inset:0;width:1920px;height:1080px}
+.meander{position:absolute;left:0;right:0;height:26px;z-index:5;
+  background:#0b1030 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 2.5H26M0 23.5H26M3 23.5V6H22V19.5H8V10.5H17.5V15' fill='none' stroke='%23d4a94c' stroke-width='2.2'/%3E%3C/svg%3E") repeat-x;
+  background-size:26px 26px;box-shadow:0 0 18px rgba(0,0,0,.6)}
+.meander.top{top:0}.meander.bot{bottom:0}
+.en{font-family:'Cinzel',serif;letter-spacing:.35em;color:var(--gold)}
+.ov{position:absolute;inset:0;display:none;z-index:10}
+#stage[data-phase="lobby"] .lobby,#stage[data-phase="countdown"] .cdv,#stage[data-phase="race"] .race,
+#stage[data-phase="ended"] .endv,#stage[data-phase="podium"] .podium{display:block}
+/* 等待 */
+.lobby .box{position:absolute;left:0;right:0;top:90px;text-align:center}
+.lobby h1{font-size:150px;letter-spacing:.2em;color:var(--gold2);text-shadow:0 0 40px rgba(212,169,76,.6),0 8px 0 #3a220e;margin:10px 0}
+.lobby .en{font-size:30px}
+.lobby .sub{font-size:34px;letter-spacing:.15em;opacity:.9;text-shadow:0 2px 10px #000}
+.lobby .cnt{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:40px;letter-spacing:.1em}
+.lobby .cnt b{font-family:'Cinzel',serif;font-size:86px;color:var(--gold2);margin:0 16px;vertical-align:-8px}
+.lobby .hint{font-size:28px;opacity:.75;margin-top:8px}
+/* 倒數 */
+.cdv .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cinzel','Noto Serif TC',serif;
+  font-size:420px;font-weight:900;color:var(--gold2);text-shadow:0 0 80px rgba(212,169,76,.8),0 14px 0 #3a220e;background:rgba(4,8,24,.4)}
+.cdv .num.word{font-size:220px;letter-spacing:.2em}
+/* 比賽中 */
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;transition:opacity .3s}
+.tag .crown{font-size:40px}
+.tag .nm{font-size:54px;font-weight:800;color:var(--gold2);text-shadow:0 0 20px rgba(0,0,0,.9),0 4px 0 #3a220e;letter-spacing:.06em}
+.tag .pc{font-family:'Cinzel',serif;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
+.board{position:absolute;right:48px;top:70px;width:470px;background:rgba(6,10,32,.82);border:2px solid rgba(212,169,76,.7);
+  border-radius:20px;padding:20px 24px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.board h3{font-size:30px;letter-spacing:.3em;color:var(--gold2);text-align:center;margin-bottom:10px}
+.board h3 small{display:block;font-family:'Cinzel',serif;font-size:14px;letter-spacing:.4em;color:var(--gold);opacity:.8}
+.row{display:grid;grid-template-columns:46px 1fr 74px;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(212,169,76,.2)}
+.row .rk{font-family:'Cinzel',serif;font-size:32px;font-weight:800;color:var(--gold);text-align:center}
+.row:first-of-type .rk{color:#ffe27a}
+.row .nm{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ev{font-size:22px;margin-left:6px}
+.row .bar{grid-column:2/3;height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:linear-gradient(90deg,#c8963c,#f3d58a);transition:width 1.2s linear}
+.row .pc{font-family:'Cinzel',serif;font-size:26px;text-align:right}
+.toast{position:absolute;left:60px;top:70px;max-width:1240px;font-size:38px;padding:16px 30px;border-radius:16px;
+  background:rgba(6,10,32,.88);border:2px solid var(--gold);opacity:0;transform:translateY(-20px);transition:.35s;letter-spacing:.04em}
+.toast.on{opacity:1;transform:none}
+.grace{position:absolute;right:48px;top:570px;width:470px;text-align:center;display:none;
+  background:rgba(90,20,10,.86);border:2px solid #ff9c6b;border-radius:20px;padding:14px 20px 18px}
+.grace.on{display:block}
+.grace .g1{font-size:28px;letter-spacing:.04em;line-height:1.4}
+.grace .g2{font-family:'Cinzel',serif;font-size:120px;font-weight:900;color:#ffd76e;line-height:1.05;text-shadow:0 0 30px rgba(255,160,60,.7)}
+.grace .g3{font-size:26px;opacity:.9}
+/* 結束 */
+.endv .box{position:absolute;left:200px;right:200px;top:150px;background:rgba(6,10,32,.86);border:2px solid var(--gold);
+  border-radius:28px;padding:40px 70px;text-align:center}
+.endv h2{font-size:84px;letter-spacing:.3em;color:var(--gold2);text-shadow:0 0 30px rgba(212,169,76,.5)}
+.endv .en{font-size:22px;margin-bottom:26px}
+.endv ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:10px 60px;text-align:left}
+.endv li{display:flex;align-items:center;gap:18px;font-size:34px;padding:8px 0;border-bottom:1px solid rgba(212,169,76,.2)}
+.endv li b{font-family:'Cinzel',serif;width:60px;color:var(--gold);font-size:38px;text-align:center}
+.endv li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.endv li em{font-style:normal;font-size:24px;opacity:.8}
+.endv .wait{margin-top:30px;font-size:28px;opacity:.7;letter-spacing:.2em}
+/* 頒獎台 */
+.podium h2{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:96px;letter-spacing:.3em;padding-left:.3em;z-index:2;opacity:0;
+  background:linear-gradient(180deg,#fff3c4,#f0cf7a 45%,#a8742a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 #3a220e) drop-shadow(0 0 30px rgba(212,169,76,.5))}
+.podium .en{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:26px;z-index:2;opacity:0}
+.podium.go h2{animation:fadeDown 1.4s .3s forwards}.podium.go .en{animation:fadeDown 1.4s .7s forwards}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px);letter-spacing:.7em}to{opacity:1;transform:none}}
+.pods{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;align-items:flex-end;gap:36px;z-index:2}
+.pod{width:440px;text-align:center;opacity:0;transform:translateY(160px)}
+.podium.go .p3{animation:rise 1s cubic-bezier(.2,.9,.3,1.2) 1s forwards}
+.podium.go .p2{animation:rise 1s cubic-bezier(.2,.9,.3,1.2) 2.6s forwards}
+.podium.go .p1{animation:riseBig 1.1s cubic-bezier(.2,.9,.3,1.25) 6.3s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes riseBig{0%{opacity:0;transform:translateY(320px) scale(.9)}40%{opacity:1}100%{opacity:1;transform:none}}
+.lau{width:120px;height:120px;margin:0 auto -6px}
+.lau svg,.crownL svg{width:100%;height:100%}
+.crownL{width:170px;height:170px;margin:0 auto 2px;opacity:0;transform:translateY(-760px) rotate(-25deg);filter:drop-shadow(0 0 22px rgba(255,215,120,.95))}
+.podium.go .crownL{animation:crownDrop 1.4s cubic-bezier(.3,1.35,.5,1) 7.3s forwards}
+@keyframes crownDrop{60%{opacity:1}100%{opacity:1;transform:none}}
+.champ{font-family:'Cinzel',serif;font-size:22px;letter-spacing:.6em;padding-left:.6em;color:#ffe27a;margin-bottom:6px;opacity:0}
+.podium.go .champ{animation:fadeDown 1s 7.9s forwards}
+.plate{display:inline-block;max-width:100%;padding:6px 30px 10px;border-radius:14px;border:2px solid var(--pc);
+  background:linear-gradient(180deg,rgba(14,18,48,.92),rgba(6,8,26,.85));box-shadow:0 0 30px var(--pg),inset 0 0 0 4px rgba(6,8,26,.8),inset 0 0 0 5px var(--pc)}
+.pod .nm{display:block;font-size:60px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p1 .nm{font-size:74px;background:linear-gradient(90deg,#b8862e,#fff3c4,#e2b75a,#fff3c4,#b8862e);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.6s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.p1{--pc:#e2b75a;--pg:rgba(255,215,120,.6)}.p2{--pc:#c3c8d0;--pg:rgba(220,225,235,.35)}.p3{--pc:#c07a3a;--pg:rgba(220,140,70,.35)}
+.pod .info{font-size:26px;opacity:.9;margin:8px 0 14px}
+.pod .blk{position:relative;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:44px;overflow:hidden;
+  font-family:'Cinzel',serif;font-weight:900;font-size:130px;color:rgba(40,20,5,.72);text-shadow:0 2px 0 rgba(255,255,255,.35);
+  box-shadow:inset 0 -40px 70px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.6),0 0 50px rgba(0,0,0,.6)}
+.pod .blk::before{content:'';position:absolute;left:0;right:0;top:10px;height:20px;opacity:.45;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='20'%3E%3Cpath d='M0 1.5H26M0 18.5H26M3 18.5V4H22V15H8V8.5H17.5V12' fill='none' stroke='%23281405' stroke-width='2'/%3E%3C/svg%3E") repeat-x;background-size:26px 20px}
+.pod .blk::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 22px,rgba(0,0,0,.07) 22px 44px)}
+.p1 .blk{height:440px;background:linear-gradient(180deg,#ffe8a0,#d4a94c 40%,#8a6420)}
+.p2 .blk{height:320px;background:linear-gradient(180deg,#f4f4f4,#b9bec7 40%,#6e737c)}
+.p3 .blk{height:230px;background:linear-gradient(180deg,#f2c39a,#b87333 40%,#6e4020)}
+.pflash{position:absolute;inset:0;z-index:3;background:#eef2ff;opacity:0;pointer-events:none}
+.podium.go .pflash{animation:pflash .75s 6.1s}
+@keyframes pflash{0%{opacity:0}4%{opacity:.9}12%{opacity:.15}22%{opacity:.75}40%{opacity:.08}100%{opacity:0}}
+.conn{position:absolute;right:16px;bottom:34px;z-index:20;width:14px;height:14px;border-radius:50%;background:#3c3;box-shadow:0 0 8px #3c3}
+.conn.off{background:#e33;box-shadow:0 0 10px #e33}
+</style>
+</head>
+<body>
+<div id="stage" data-phase="lobby">
+  <canvas id="cv" width="1920" height="1080"></canvas>
+  <div class="meander top"></div><div class="meander bot"></div>
+
+  <section class="ov lobby">
+    <div class="box">
+      <div class="en">SEA OF THE GODS</div>
+      <h1>諸神之海</h1>
+      <div class="sub">由特洛伊出發，穿越眾神的考驗，划向伊薩卡</div>
+    </div>
+    <div class="cnt">已登船<b id="joined">0</b>艘戰船<div class="hint">掃描 QR Code，輸入名字登船</div></div>
+  </section>
+
+  <section class="ov cdv"><div class="num" id="cdNum">3</div></section>
+
+  <section class="ov race">
+    <div class="tag" id="tag"><div class="crown">🏆</div><div class="nm" id="tagName"></div><div class="pc" id="tagPct"></div></div>
+    <aside class="board"><h3><small>LEADERBOARD</small>領航榜</h3><div id="top5"></div></aside>
+    <div class="toast" id="toast"></div>
+    <div class="grace" id="grace"><div class="g1" id="g1"></div><div class="g2" id="g2"></div><div class="g3">秒後航道關閉</div></div>
+  </section>
+
+  <section class="ov endv">
+    <div class="box">
+      <h2>航程結束</h2>
+      <div class="en">THE VOYAGE IS OVER</div>
+      <ol id="top10"></ol>
+      <div class="wait">眾神即將揭曉冠冕</div>
+    </div>
+  </section>
+
+  <section class="ov podium" id="podium">
+    <h2>眾神的冠冕</h2>
+    <div class="en">CHAMPIONS OF THE SEA</div>
+    <div class="pods">
+      <div class="pod p2"><div class="lau"><svg class="laurel" data-tone="silver" viewBox="0 0 120 120"></svg></div><div class="plate"><span class="nm" id="pn2"></span></div><div class="info" id="pi2"></div><div class="blk">2</div></div>
+      <div class="pod p1"><div class="crownL"><svg class="laurel" data-tone="gold" viewBox="0 0 120 120"></svg></div><div class="champ">CHAMPION</div><div class="plate"><span class="nm" id="pn1"></span></div><div class="info" id="pi1"></div><div class="blk">1</div></div>
+      <div class="pod p3"><div class="lau"><svg class="laurel" data-tone="bronze" viewBox="0 0 120 120"></svg></div><div class="plate"><span class="nm" id="pn3"></span></div><div class="info" id="pi3"></div><div class="blk">3</div></div>
+    </div>
+    <div class="pflash"></div>
+  </section>
+  <div class="conn" id="conn"></div>
+</div>
+
+<script src="core.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  const TONES = { gold: ['#fff0b8', '#d4a94c', '#8a6420'], silver: ['#ffffff', '#c3c8d0', '#6e737c'], bronze: ['#ffd9b0', '#c07a3a', '#6e4020'] };
+  document.querySelectorAll('svg.laurel').forEach((el, idx) => {
+    const c = TONES[el.dataset.tone] || TONES.gold, id = 'lg' + idx;
+    let s = '';
+    for (const side of [-1, 1]) {
+      const pt = ph => [60 - side * 52 * Math.sin(ph), 60 + 52 * Math.cos(ph)];
+      let stem = '';
+      for (let a = 0; a <= 150; a += 10) { const [x, y] = pt(a * Math.PI / 180); stem += (a ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; }
+      s += `<path d="${stem}" fill="none" stroke="${c[2]}" stroke-width="2"/>`;
+      for (let k = 0; k < 10; k++) {
+        const ph = (14 + k * 13.5) * Math.PI / 180, [x, y] = pt(ph);
+        const tang = Math.atan2(-Math.sin(ph), -side * Math.cos(ph)) * 180 / Math.PI;
+        for (const io of [-1, 1]) {
+          const cx = x - side * Math.sin(ph) * io * 6, cy = y + Math.cos(ph) * io * 6;
+          s += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="7.5" ry="3.2" transform="rotate(${(tang + io * side * 28).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="url(#${id})"/>`;
+        }
+      }
+    }
+    el.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs>` + s;
+  });
+
+  const db = await GS.ready();
+  const P = s => GS.ROOT + '/' + s;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  let game = {}, cfg = GS.cfgOf(null), round = 0, fin = null, top = [], joined = 0;
+  const subs = {};
+  function resub(k, fn) { if (subs[k]) subs[k](); subs[k] = fn(); }
+
+  db.onConnected(ok => $('conn').classList.toggle('off', !ok));
+  db.on(P('game'), g => {
+    game = g || {}; cfg = GS.cfgOf(game);
+    const r = game.round || 1;
+    if (r !== round) {
+      round = r; fin = null; top = []; lead = { key: '', d: 0, speed: 0 }; prevE = {}; markers = {};
+      resub('fin', () => db.on(P('finish/' + r), v => { fin = v; }));
+      resub('cnt', () => db.on(P('counts/' + r), v => { joined = v || 0; $('joined').textContent = joined; }));
+    }
+  });
+  db.onTop(P('players'), 's', 10, a => { top = a; onTop(); });
+
+  /* ───── 領先者 / 事件播報 ───── */
+  let lead = { key: '', d: 0, speed: 0 }, prevE = {}, markers = {};
+  const toastQ = []; let toastBusyUntil = 0;
+  function toast(msg) { if (toastQ.length < 4) toastQ.push(msg); }
+  function raceLive() { const n = db.now(); return game.status === 'racing' && n >= (game.startAt || 0) && n < GS.endAt(game, fin); }
+
+  function onTop() {
+    const L = top[0], pn = performance.now();
+    if (L) {
+      if (lead.key !== L.key) {
+        if (lead.key && raceLive()) toast(`⚓ 新的領航者：<b style="color:#f3d58a">${esc(L.n)}</b>！`);
+        lead = { key: L.key, n: L.n, d: L.d || 0, f: L.f, e: L.e, t: pn, speed: lead.speed || 0 };
+      } else {
+        const dtp = (pn - lead.t) / 1000;
+        if (dtp > 0.3) { const sp = ((L.d || 0) - lead.d) / dtp; lead.speed = lead.speed * 0.4 + Math.max(0, sp) * 0.6; lead.t = pn; }
+        lead.d = L.d || 0; lead.f = L.f; lead.e = L.e; lead.n = L.n;
+      }
+    }
+    if (raceLive()) {
+      top.slice(0, 5).forEach((p, i) => {
+        if (p.e && p.e !== prevE[p.key] && GS.EVENTS[p.e]) toast(`${GS.EVENTS[p.e].icon} 第 ${i + 1} 名 <b style="color:#f3d58a">${esc(p.n)}</b> ${GS.EVENTS[p.e].tv}`);
+      });
+    }
+    prevE = {}; top.forEach(p => prevE[p.key] = p.e || '');
+    renderBoard();
+    if (phase === 'ended') renderEnd();
+    if (phase === 'podium') renderPodium();
+  }
+
+  function renderBoard() {
+    $('top5').innerHTML = top.slice(0, 5).map((p, i) => {
+      const pc = GS.pct(p, cfg), ev = p.e && GS.EVENTS[p.e] ? `<span class="ev">${GS.EVENTS[p.e].icon}</span>` : '';
+      return `<div class="row"><div class="rk">${i + 1}</div><div><div class="nm">${esc(p.n)}${ev}</div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pc">${p.f ? '🏝' : pc + '%'}</div></div>`;
+    }).join('') || '<div style="text-align:center;opacity:.6;font-size:24px;padding:20px">等待戰船出航…</div>';
+  }
+
+  function infoOf(p) { return p.f ? `第 ${p.f} 位抵達伊薩卡` : `航程 ${GS.pct(p, cfg)}%`; }
+  function renderEnd() {
+    $('top10').innerHTML = top.slice(0, 10).map((p, i) => `<li><b>${i + 1}</b><span>${esc(p.n)}</span><em>${infoOf(p)}</em></li>`).join('');
+  }
+  function renderPodium() {
+    [1, 2, 3].forEach(i => {
+      const p = top[i - 1];
+      $('pn' + i).textContent = p ? p.n : '—';
+      $('pi' + i).textContent = p ? infoOf(p) : '';
+    });
+  }
+
+  /* ───── 階段判斷 ───── */
+  let phase = '';
+  function setPhase(ph) {
+    if (ph === phase) return; phase = ph; stage.dataset.phase = ph;
+    if (ph === 'ended') renderEnd();
+    if (ph === 'podium') {
+      renderPodium(); const el = $('podium'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+      podStart = performance.now(); confettiAt = podStart + 7600;
+      fx.parts.length = 0; fx.fw.length = 0; fx.coins.length = 0; fx.bursts = {}; fx.nextFw = 0; fx.nextCoin = 0; fx.boltSeed = Math.random();
+    }
+  }
+  function computePhase(now) {
+    const s = game.status || 'lobby';
+    if (s === 'lobby') return 'lobby';
+    if (game.podium) return 'podium';
+    if (s === 'ended') return 'ended';
+    if (now < (game.startAt || 0)) return 'countdown';
+    if (now >= GS.endAt(game, fin)) return 'ended';
+    return 'race';
+  }
+
+  /* ───── 繪製 ───── */
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const W = 1920, H = 1080, HY = 520;
+  let last = performance.now(), scroll = 0, oarPh = 0, confettiAt = 0;
+  const confetti = [];
+  const TAU = Math.PI * 2;
+  let podStart = 0;
+  const fx = { parts: [], fw: [], coins: [], bursts: {}, nextFw: 0, nextCoin: 0, boltSeed: 0.5 };
+  const PODX = { 1: 960, 2: 484, 3: 1436 };
+  function burst(x, y, cols, n, pw) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = (150 + Math.random() * 450) * pw;
+      fx.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220 * pw, life: 1, c: cols[i % cols.length], r: 2 + Math.random() * 3.5 });
+    }
+  }
+  function drawPodiumFX(dt, pn) {
+    const T = (pn - podStart) / 1000;
+    ctx.fillStyle = `rgba(2,4,14,${Math.min(0.64, T * 0.9)})`; ctx.fillRect(0, 0, W, H);
+    // 冠軍背後旋轉光芒
+    if (T > 6.4) {
+      const k = Math.min(1, (T - 6.4) / 0.8);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(960, 470); ctx.rotate(T * 0.15);
+      const g = ctx.createLinearGradient(0, 0, 950, 0);
+      g.addColorStop(0, `rgba(255,215,120,${0.3 * k})`); g.addColorStop(1, 'rgba(255,215,120,0)');
+      ctx.fillStyle = g;
+      for (let i = 0; i < 18; i++) { ctx.rotate(TAU / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(950, -60); ctx.lineTo(950, 60); ctx.closePath(); ctx.fill(); }
+      const cg = ctx.createRadialGradient(0, 0, 10, 0, 0, 380);
+      cg.addColorStop(0, `rgba(255,230,160,${0.35 * k})`); cg.addColorStop(1, 'rgba(255,230,160,0)');
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 380, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    // 聚光燈
+    const beams = [
+      { sx: 150, sy: 1110, lock: 1.0, tx: 1436, ty: 690, c: '255,205,160' },
+      { sx: 1770, sy: 1110, lock: 2.6, tx: 484, ty: 600, c: '230,238,255' },
+      { sx: 960, sy: 1160, lock: 6.3, tx: 960, ty: 470, c: '255,225,140' }];
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    beams.forEach((b, i) => {
+      if (T < 0.5) return;
+      const fade = Math.min(1, (T - 0.5) / 0.6);
+      const swx = 960 + Math.sin(T * 1.4 + i * 2.1) * 780, swy = 250 + Math.cos(T * 1.1 + i) * 90;
+      const k = Math.max(0, Math.min(1, (T - b.lock) / 0.6)), e = k * k * (3 - 2 * k);
+      const ex = swx + (b.tx - swx) * e, ey = swy + (b.ty - swy) * e;
+      const ang = Math.atan2(ey - b.sy, ex - b.sx), len = Math.hypot(ex - b.sx, ey - b.sy);
+      ctx.save(); ctx.translate(b.sx, b.sy); ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0, 0, len, 0);
+      g.addColorStop(0, `rgba(${b.c},${0.34 * fade})`); g.addColorStop(1, `rgba(${b.c},${0.07 * fade})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(len, -140); ctx.lineTo(len, 140); ctx.lineTo(0, 16); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const pg = ctx.createRadialGradient(ex, ey, 10, ex, ey, 200);
+      pg.addColorStop(0, `rgba(${b.c},${(0.16 + 0.16 * e) * fade})`); pg.addColorStop(1, `rgba(${b.c},0)`);
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(ex, ey, 200, 0, TAU); ctx.fill();
+    });
+    ctx.restore();
+    // 每座頒獎台升起時的光粒
+    [[3, 1.5, ['#f2c39a', '#e08a4a', '#fff'], 70, 0.9, 820], [2, 3.1, ['#ffffff', '#c3c8d0', '#e8ecf5'], 80, 0.95, 730], [1, 6.9, ['#fff3c4', '#ffd76e', '#d4a94c', '#ffffff'], 170, 1.35, 610]]
+      .forEach(([n, at, cols, cnt, pw, y]) => { if (T > at && !fx.bursts[n]) { fx.bursts[n] = 1; burst(PODX[n], y, cols, cnt, pw); } });
+    // 宙斯閃電
+    if (T > 6.1 && T < 6.75) {
+      const lt = T - 6.1, on = lt < 0.09 || (lt > 0.16 && lt < 0.27) || (lt > 0.34 && lt < 0.43);
+      if (on) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#a9c1ff'; ctx.shadowBlur = 44; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const pts = []; let x = 960 + (fx.boltSeed - 0.5) * 320, y = -10; pts.push([x, y]);
+        for (let k = 1; k <= 12; k++) { x += (GS.hash(fx.boltSeed * 50 + k) - 0.5) * 110; x += (960 - x) * 0.2; y = k * 50; pts.push([x, y]); }
+        [9, 3].forEach(lw => { ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([a, b], j) => j ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); });
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pts[5][0], pts[5][1]);
+        let bx = pts[5][0], by = pts[5][1];
+        for (let k = 0; k < 4; k++) { bx += 30 + GS.hash(fx.boltSeed + k) * 40; by += 40; ctx.lineTo(bx, by); }
+        ctx.stroke(); ctx.restore();
+      }
+    }
+    // 光粒
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = fx.parts.length - 1; i >= 0; i--) {
+      const p = fx.parts[i]; p.vy += 520 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.75;
+      if (p.life <= 0) { fx.parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    // 煙火
+    if (T > 7.6 && pn > fx.nextFw) {
+      fx.nextFw = pn + 600 + Math.random() * 600;
+      const x = 240 + Math.random() * 1440, y = 120 + Math.random() * 300;
+      const col = ['#ffd76e', '#ff8a6b', '#9fd8ff', '#ffffff', '#ff9ad5', '#b8ff9f'][Math.floor(Math.random() * 6)];
+      for (let i = 0; i < 80; i++) { const a = i / 80 * TAU, v = 240 + Math.random() * 110; fx.fw.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: col }); }
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineWidth = 2.8;
+    for (let i = fx.fw.length - 1; i >= 0; i--) {
+      const p = fx.fw[i]; p.vx *= 0.982; p.vy = p.vy * 0.982 + 150 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.65;
+      if (p.life <= 0) { fx.fw.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.strokeStyle = p.c;
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 0.05, p.y - p.vy * 0.05); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    ctx.restore();
+    // 金幣雨
+    if (T > 7.4 && pn > fx.nextCoin) { fx.nextCoin = pn + 85; fx.coins.push({ x: 160 + Math.random() * 1600, y: -40, vy: 230 + Math.random() * 220, ph: Math.random() * 6, sp: 4 + Math.random() * 6, r: 13 + Math.random() * 9 }); }
+    for (let i = fx.coins.length - 1; i >= 0; i--) {
+      const c = fx.coins[i]; c.y += c.vy * dt; c.ph += c.sp * dt;
+      if (c.y > H + 40) { fx.coins.splice(i, 1); continue; }
+      const wd = Math.abs(Math.cos(c.ph)) * c.r + 1.5;
+      const g = ctx.createLinearGradient(c.x - wd, c.y - c.r, c.x + wd, c.y + c.r);
+      g.addColorStop(0, '#fff3c4'); g.addColorStop(0.5, '#e2b75a'); g.addColorStop(1, '#8a6420');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c.x, c.y, wd, c.r, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(110,70,15,.85)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+  const TRACK = { x0: 150, x1: 1770, y: 985 };
+
+  function drawTrack(t) {
+    const { x0, x1, y } = TRACK;
+    ctx.fillStyle = 'rgba(4,10,28,.72)'; ctx.fillRect(0, y - 70, W, 120);
+    ctx.strokeStyle = 'rgba(212,169,76,.85)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '700 28px "Noto Serif TC",serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f3e6c4';
+    ctx.fillText('特洛伊', x0 - 70, y + 10); ctx.fillText('伊薩卡', x1 + 70, y + 10);
+    ['艾尤島', '獨眼巨人島', '賽蓮海峽', '漩渦海峽'].forEach((n, i) => {
+      const x = x0 + (x1 - x0) * (0.2 + i * 0.2);
+      ctx.fillStyle = 'rgba(212,169,76,.6)'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '20px "Noto Serif TC",serif'; ctx.fillStyle = 'rgba(243,230,196,.55)'; ctx.fillText(n, x, y + 40);
+    });
+    const list = top.slice(0, 5).slice().reverse();
+    list.forEach((p, ri) => {
+      const i = list.length - 1 - ri;
+      const target = GS.pct(p, cfg) / 100;
+      const m = markers[p.key] || (markers[p.key] = { v: target });
+      m.v += (target - m.v) * 0.06;
+      const x = x0 + (x1 - x0) * m.v;
+      GS.drawShip(ctx, x, y + 6, i === 0 ? 0.2 : 0.15, { phase: t * 6 + i, t, lite: true, sail: i === 0 ? ['#d4a94c', '#fff2c4'] : undefined });
+      ctx.font = `700 ${i === 0 ? 24 : 20}px "Noto Serif TC",serif`; ctx.fillStyle = i === 0 ? '#ffe27a' : '#f3e6c4';
+      ctx.fillText(`${i + 1}. ${p.n}`, x, y - 44 - i * 21);
+    });
+  }
+
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    const t = ts / 1000, now = db.now(), pn = performance.now();
+    const ph = computePhase(now); setPhase(ph);
+
+    const live = ph === 'race';
+    if (!live) lead.speed *= Math.pow(0.3, dt);
+    const sp = Math.min(14, lead.speed || 0);
+    scroll += (40 + sp * 55) * dt; oarPh += (0.9 + sp * 0.75) * dt;
+
+    const e = live ? lead.e : '';
+    GS.drawScene(ctx, W, H, HY, scroll, t, 1.4, { type: e, side: 'R' });
+    const sx = ph === 'lobby' ? 940 : 720, sy = (ph === 'lobby' ? 800 : 720) + Math.sin(t * 1.8) * 5, S = ph === 'lobby' ? 1.15 : 2.0;
+    if (ph !== 'podium' && ph !== 'ended') {
+      if (e === 'wp') GS.drawWhirl(ctx, sx, sy + 20, 460, t);
+      let tilt = Math.sin(t * 1.5) * 0.02; if (e === 'wp') tilt += Math.sin(t * 7) * 0.07;
+      GS.drawShipOnWater(ctx, sx, sy, S, { phase: oarPh, tilt, t, speed: sp / 7, glow: e === 'ae', billow: 10 + sp, sail: live ? ['#d4a94c', '#fff2c4'] : undefined });
+      if (e === 'sr') { ctx.fillStyle = 'rgba(255,110,190,.1)'; ctx.fillRect(0, 0, W, H); GS.drawNotes(ctx, sx, sy - 260, t, 2.2); }
+      if (e === 'ae') GS.drawWind(ctx, W, H * 0.62, t);
+      if (e === 'cy') GS.drawBoulder(ctx, sx + 320, 120 + ((t * 600) % 520), 60, t * 4);
+    }
+    if (live) {
+      drawTrack(t);
+      const tag = $('tag');
+      if (lead.key) {
+        tag.style.opacity = 1; tag.style.left = (sx + 20) + 'px'; tag.style.top = (sy - 470) + 'px';
+        $('tagName').textContent = lead.n; $('tagPct').textContent = lead.f ? '已抵達伊薩卡' : GS.pct(lead, cfg) + '%';
+      } else tag.style.opacity = 0;
+      // 最後倒數
+      if (fin && fin.firstAt) {
+        const left = Math.max(0, Math.ceil((GS.endAt(game, fin) - now) / 1000));
+        const first = top.find(p => p.f === 1);
+        $('g1').innerHTML = `🏝 <b style="color:#ffd76e">${esc(first ? first.n : '')}</b> 第一個抵達伊薩卡！`;
+        $('g2').textContent = left; $('grace').classList.add('on');
+      } else $('grace').classList.remove('on');
+      // 播報
+      if (pn > toastBusyUntil && toastQ.length) {
+        $('toast').innerHTML = toastQ.shift(); $('toast').classList.add('on'); toastBusyUntil = pn + 2300;
+        setTimeout(() => $('toast').classList.remove('on'), 2000);
+      }
+    } else { toastQ.length = 0; }
+    if (ph === 'countdown') {
+      const n = Math.min(3, Math.ceil(((game.startAt || 0) - now) / 1000));
+      const el = $('cdNum'); el.textContent = n > 0 ? n : '啟航！'; el.classList.toggle('word', n <= 0);
+    }
+    if (ph === 'podium') {
+      drawPodiumFX(dt, pn);
+      if (confettiAt && pn > confettiAt) {
+        for (let i = 0; i < 160; i++) confetti.push({ x: 960 + (Math.random() - 0.5) * 300, y: 420, vx: (Math.random() - 0.5) * 900, vy: -300 - Math.random() * 700, r: Math.random() * 6.28, c: ['#ffe27a', '#d4a94c', '#fff', '#f2c39a'][i % 4], life: 1 });
+        confettiAt = pn + 2600;
+      }
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i]; c.vy += 600 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 8; c.life -= dt * 0.35;
+        if (c.life <= 0 || c.y > H) { confetti.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r); ctx.globalAlpha = Math.min(1, c.life * 2); ctx.fillStyle = c.c; ctx.fillRect(-6, -3, 12, 6); ctx.restore();
+      }
+    } else confetti.length = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  renderBoard();
+})();
+</script>
+</body>
+</html>

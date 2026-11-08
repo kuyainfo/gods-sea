@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070b22">
+<title>諸神之海</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#d4a94c;--gold2:#f3d58a;--gold3:#fff3c4;--bronze:#a8692f;--parch:#f3e6c4;--red:#a8322a;
+  --glass:rgba(7,12,36,.78);--line:rgba(212,169,76,.55);
+  --safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px);
+  --serif:'Noto Serif TC','Songti TC','PMingLiU',serif;--cinzel:'Cinzel','Noto Serif TC',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#05081a;color:var(--parch);font-family:var(--serif);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+/* 手機：滿版；電腦：縮成手機寬度置中 */
+#app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#070b22;margin:0 auto}
+@media (min-width:600px){
+  body{background:radial-gradient(ellipse at 50% 30%,#1b1d4a,#05081a 70%);display:flex;align-items:center;justify-content:center}
+  #app{width:410px;height:min(calc(100vh - 40px),860px);border-radius:34px;border:1px solid rgba(212,169,76,.35);
+    box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 10px #0d1029,0 0 0 11px rgba(212,169,76,.25)}
+}
+canvas#sea{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.screen.on{display:flex}
+.en{font-family:var(--cinzel);letter-spacing:.32em;color:var(--gold);font-size:11px}
+.goldTxt{background:linear-gradient(180deg,var(--gold3) 0%,#f0cf7a 42%,#b07c2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(58,34,14,.9)) drop-shadow(0 0 14px rgba(212,169,76,.35))}
+.meander{height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M0 1H16M0 11H16M2 11V3H13V9H5V5.5H10V7.5' fill='none' stroke='%23d4a94c' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x;background-size:16px 12px;opacity:.85}
+
+/* ───── 標題 ───── */
+.titleBox{margin-top:calc(8vh + var(--safeT));text-align:center;position:relative}
+.titleBox .crest{display:flex;align-items:center;justify-content:center;gap:10px}
+.titleBox .crest i{display:block;width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.titleBox .crest i:last-child{transform:scaleX(-1)}
+.titleBox h1{font-size:48px;font-weight:900;letter-spacing:.16em;margin:8px 0 4px;padding-left:.16em}
+.titleBox .sub{font-size:13px;letter-spacing:.18em;opacity:.85;text-shadow:0 1px 6px #000}
+
+/* ───── 卡片 ───── */
+.card{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--safeB));background:var(--glass);
+  border:1px solid var(--line);border-radius:20px;padding:0 18px 20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 4px rgba(7,12,36,.6),inset 0 0 0 5px rgba(212,169,76,.22)}
+.card .meander{margin:0 -18px 16px;border-radius:20px 20px 0 0}
+.card .lbl{font-size:13px;opacity:.85;margin-bottom:12px;letter-spacing:.14em}
+input{width:100%;font:inherit;font-size:20px;font-weight:700;padding:13px 14px;border-radius:12px;border:1px solid rgba(212,169,76,.45);
+  background:rgba(255,243,196,.06);color:var(--gold3);text-align:center;outline:none;letter-spacing:.08em;
+  user-select:text;-webkit-user-select:text;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+input::placeholder{color:rgba(243,230,196,.35);font-weight:500}
+input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 0 0 3px rgba(212,169,76,.18)}
+.btn{position:relative;display:block;width:100%;margin-top:14px;font:inherit;font-size:20px;font-weight:900;letter-spacing:.4em;padding:14px 0 14px .4em;
+  border:none;border-radius:12px;color:#2a170a;cursor:pointer;
+  background:linear-gradient(180deg,#fbe7a6 0%,#e2b75a 45%,#b8862e 100%);
+  box-shadow:0 4px 0 #6e4a14,0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e4a14,0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.err{color:#ff9b8f;font-size:13px;min-height:18px;margin-top:8px}
+.banner{display:inline-block;font-size:20px;font-weight:900;color:var(--gold2);letter-spacing:.1em;padding:2px 14px 6px;margin-bottom:4px}
+.tips{display:grid;gap:8px;margin:12px 0 4px;text-align:left}
+.tips div{display:flex;gap:10px;align-items:center;font-size:14px;background:rgba(255,255,255,.04);border:1px solid rgba(212,169,76,.15);border-radius:10px;padding:8px 10px}
+.tips b{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;
+  background:radial-gradient(circle at 35% 30%,#2a3570,#10173d);border:1px solid var(--line)}
+.evRow{letter-spacing:.2em}
+.waiting{font-size:15px;color:var(--gold2);letter-spacing:.12em;margin-top:10px}
+.dots::after{content:'';animation:dots 1.6s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.count{font-size:13px;opacity:.75;margin-top:4px}
+.count b{font-family:var(--cinzel);color:var(--gold2);font-size:16px}
+
+/* ───── HUD：航海圖 ───── */
+.hud{position:absolute;top:0;left:0;right:0;padding:calc(10px + var(--safeT)) 12px 8px;
+  background:linear-gradient(180deg,rgba(5,8,26,.95) 0%,rgba(5,8,26,.82) 70%,rgba(5,8,26,0));z-index:3}
+.hudTop{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.who{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--parch);max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who svg{flex:none}
+.pctBox{text-align:right;line-height:1}
+.pctBox b{font-family:var(--cinzel);font-size:26px;font-weight:800;color:var(--gold2)}
+.pctBox small{display:block;font-family:var(--cinzel);font-size:8px;letter-spacing:.3em;color:var(--gold);margin-top:2px}
+.route{position:relative;margin-top:4px;height:50px}
+.route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.route .ends{position:absolute;left:0;right:0;bottom:-4px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;color:rgba(243,230,196,.7)}
+.leader{display:flex;justify-content:center;margin-top:6px;min-height:22px}
+.leader span{font-size:12px;letter-spacing:.06em;color:#ffe3a3;background:rgba(212,169,76,.12);border:1px solid rgba(212,169,76,.35);border-radius:20px;padding:3px 12px}
+.leader span.me{background:rgba(212,169,76,.3);color:#fff3c4}
+
+/* ───── 事件卡 ───── */
+.evCard{position:absolute;left:12px;right:12px;top:calc(138px + var(--safeT));z-index:4;display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,var(--c1),var(--c2));border:1px solid var(--cb);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);
+  opacity:0;transform:translateY(-14px) scale(.96);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
+.evCard.on{opacity:1;transform:none}
+.evCard.wp{--c1:#0b3a5c;--c2:#0a1f3d;--cb:#7fd0ff}
+.evCard.sr{--c1:#5e1a48;--c2:#2a0d2c;--cb:#ff8fcf}
+.evCard.cy{--c1:#6b1d12;--c2:#2d0d08;--cb:#ff7a55}
+.evCard.ae{--c1:#6b4a10;--c2:#2d2008;--cb:#ffd76e}
+.medal{flex:none;position:relative;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.25),rgba(0,0,0,.25));border:2px solid var(--cb)}
+.medal svg{position:absolute;inset:-6px;width:64px;height:64px;transform:rotate(-90deg)}
+.medal circle{fill:none;stroke:var(--cb);stroke-width:3;stroke-linecap:round}
+.evTxt{flex:1;min-width:0}
+.evName{font-size:17px;font-weight:900;letter-spacing:.08em;color:#fff}
+.evAct{font-size:14px;margin-top:2px;color:rgba(255,255,255,.88)}
+.toast{position:absolute;left:50%;top:calc(146px + var(--safeT));z-index:4;transform:translate(-50%,-8px);white-space:nowrap;
+  font-size:15px;font-weight:700;letter-spacing:.06em;padding:8px 18px;border-radius:30px;background:rgba(7,12,36,.9);border:1px solid var(--line);
+  opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.good{border-color:#8fe39a;color:#c9f5cf}.toast.bad{border-color:#ff7b6b;color:#ffd0c9}
+
+/* ───── 巨石閃避（在海面區，不在划槳區） ───── */
+.dodge{position:absolute;left:0;right:0;top:calc(212px + var(--safeT));height:calc(60% - 222px - var(--safeT));z-index:4;display:none;justify-content:space-between;padding:0 10px}
+.dodge.on{display:flex}
+.dodge div{width:31%;height:100%;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:16px;font-weight:900;letter-spacing:.12em;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.dodge div span{font-size:34px;line-height:1}
+.dodge .rock{background:rgba(120,24,12,.35);border:2px dashed rgba(255,122,85,.8);color:#ffb39c;animation:warn .3s infinite alternate}
+.dodge .safe{background:linear-gradient(180deg,rgba(60,150,95,.55),rgba(30,90,60,.55));border:2px solid #8fe39a;color:#fff;
+  box-shadow:0 0 24px rgba(143,227,154,.45);animation:beckon .5s infinite alternate}
+@keyframes warn{to{background:rgba(180,40,20,.5)}}
+@keyframes beckon{to{box-shadow:0 0 38px rgba(143,227,154,.8)}}
+
+/* ───── 划槳盾牌 ───── */
+.pad{position:absolute;left:0;right:0;bottom:0;height:40%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding-bottom:calc(6px + var(--safeB));touch-action:none;z-index:2;
+  background:linear-gradient(0deg,rgba(3,8,20,.92) 0%,rgba(3,8,20,.6) 60%,rgba(3,8,20,0))}
+.shieldWrap{position:relative;width:min(56vw,224px);aspect-ratio:1;pointer-events:none}
+.shield{position:absolute;inset:0;border-radius:50%;transition:transform .07s,filter .2s;
+  background:
+    radial-gradient(circle closest-side,transparent 0 62%,rgba(0,0,0,.45) 100%),
+    conic-gradient(from -45deg,#b23b2c 0 25%,#efe0bd 0 50%,#b23b2c 0 75%,#efe0bd 0 100%),
+    repeating-linear-gradient(90deg,#8a5a2e 0 13px,#5c3618 13px 14px,#7a4a24 14px 27px,#4a2c14 27px 28px);
+  background-blend-mode:normal,multiply,normal;
+  box-shadow:0 14px 34px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.55)}
+.shield::before{content:'';position:absolute;inset:-7px;border-radius:50%;
+  background:conic-gradient(#8b9099,#e6e8ec,#6b7079,#c9ccd2,#5a5e66,#dfe2e7,#7b8089,#8b9099);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 11px),#000 calc(100% - 10px))}
+.rivet{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#b9bec7 40%,#4b4f57);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.boss{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 36% 30%,#fff7d8 0 5%,#f0cf7a 16%,#c8963c 46%,#7a5420 78%,#4e3410 100%);
+  box-shadow:0 0 0 3px #3a2810,0 6px 14px rgba(0,0,0,.6),inset 0 -6px 10px rgba(0,0,0,.35)}
+.boss b{font-size:34px;font-weight:900;color:#3a220e;text-shadow:0 1px 0 rgba(255,240,200,.7)}
+.pad.hit .shield{transform:scale(.94) rotate(-2deg)}
+.rip{position:absolute;left:50%;top:50%;width:100%;height:100%;margin:-50% 0 0 -50%;border-radius:50%;border:3px solid rgba(243,213,138,.9);
+  animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{from{transform:scale(.8);opacity:1}to{transform:scale(1.45);opacity:0}}
+.padCap{font-size:12px;letter-spacing:.3em;color:rgba(243,230,196,.65);font-family:var(--cinzel)}
+.lockTxt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;white-space:nowrap;font-size:22px;font-weight:900;letter-spacing:.15em;
+  padding:8px 18px;border-radius:30px;background:rgba(7,12,36,.88);border:1px solid var(--line);color:#fff}
+.pad.lock .shield{filter:grayscale(.85) brightness(.45)}
+.pad.lock .lockTxt{display:block}
+.pad.siren .shield{filter:sepia(.4) hue-rotate(280deg) saturate(1.6) brightness(.75)}
+.pad.siren .lockTxt{display:block;border-color:#ff8fcf;color:#ffd6f2}
+.pad.gold .shield{box-shadow:0 0 0 3px rgba(255,215,120,.9),0 0 46px rgba(255,200,90,.95),inset 0 0 18px rgba(0,0,0,.4)}
+.x2{position:absolute;right:-6px;top:-6px;display:none;font-family:var(--cinzel);font-weight:800;font-size:22px;color:#2a170a;
+  background:linear-gradient(180deg,#fff3c4,#e2b75a);border-radius:20px;padding:2px 10px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.pad.gold .x2{display:block;animation:bob .4s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+
+/* ───── 倒數 / 抵達 ───── */
+.cd{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(4,8,24,.5)}
+.cd.on{display:flex}
+.cdRing{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--gold);box-shadow:0 0 0 8px rgba(212,169,76,.12),0 0 50px rgba(212,169,76,.45),inset 0 0 30px rgba(212,169,76,.25);
+  background:radial-gradient(circle,rgba(20,26,70,.9),rgba(7,12,36,.9))}
+.cdRing b{font-family:var(--cinzel);font-size:110px;font-weight:800;line-height:1}
+.cd.word .cdRing b{font-family:var(--serif);font-size:46px;font-weight:900;letter-spacing:.12em;padding-left:.12em}
+.cd.pop .cdRing{animation:pop .35s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(1.25);opacity:.4}}
+.arrive{position:absolute;left:16px;right:16px;top:21%;z-index:5;display:none;text-align:center;background:var(--glass);border:1px solid var(--gold2);
+  border-radius:20px;padding:6px 14px 20px;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 40px rgba(212,169,76,.25)}
+.arrive.on{display:block;animation:pop .4s}
+.wreath{position:relative;width:120px;height:120px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.wreath svg{position:absolute;inset:0}
+.wreath .core{font-size:44px}
+.arrive .a1{font-size:24px;font-weight:900;letter-spacing:.14em}
+.arrive .a2{font-size:15px;margin-top:6px;line-height:1.6}
+
+/* ───── 結果 ───── */
+.result .wreath{width:180px;height:180px;margin-bottom:6px}
+.rankMedal{width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:3px solid var(--mr);background:radial-gradient(circle at 35% 30%,var(--m1),var(--m2) 70%);
+  box-shadow:0 0 0 5px rgba(0,0,0,.35),0 0 30px var(--mg),inset 0 -8px 16px rgba(0,0,0,.35)}
+.rankMedal b{font-family:var(--cinzel);font-size:48px;font-weight:800;line-height:1;color:var(--mt)}
+.rankMedal small{font-size:13px;font-weight:700;color:var(--mt);letter-spacing:.2em;padding-left:.2em}
+.result.t1{--m1:#fff3c4;--m2:#c8963c;--mr:#fff3c4;--mt:#3a220e;--mg:rgba(255,215,110,.7)}
+.result.t2{--m1:#ffffff;--m2:#9aa1ab;--mr:#eef0f3;--mt:#2a2d33;--mg:rgba(220,225,235,.5)}
+.result.t3{--m1:#f8d0a8;--m2:#9a5a26;--mr:#f2c39a;--mt:#2e1a08;--mg:rgba(230,150,80,.5)}
+.result.tn{--m1:#2c3878;--m2:#0f1640;--mr:var(--gold);--mt:var(--gold2);--mg:rgba(212,169,76,.25)}
+.result .ofTotal{font-size:13px;opacity:.75;margin-top:2px}
+.result .line{font-size:18px;font-weight:900;color:var(--gold2);letter-spacing:.1em;margin-top:10px}
+.result .flavor{font-size:14px;line-height:1.7;opacity:.9;margin-top:4px}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:rgba(255,60,140,.35);opacity:0;transition:opacity .25s}
+.flash.on{opacity:1;transition:none}
+.conn{position:absolute;top:0;left:0;right:0;z-index:50;background:#a8322a;color:#fff;text-align:center;font-size:13px;
+  padding:calc(4px + var(--safeT)) 4px 4px;display:none}
+.conn.on{display:block}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="sea"></canvas>
+<div id="conn" class="conn">連線中斷，重新連線中…</div>
+
+<!-- 登船 -->
+<section id="sJoin" class="screen">
+  <div class="titleBox">
+    <div class="crest"><i></i><span class="en">SEA OF THE GODS</span><i></i></div>
+    <h1 class="goldTxt">諸神之海</h1>
+    <div class="sub">由特洛伊出發・划向伊薩卡</div>
+  </div>
+  <div class="card">
+    <div class="meander"></div>
+    <div class="lbl">勇士，報上你的名字</div>
+    <input id="nameIn" maxlength="10" placeholder="輸入姓名" autocomplete="off" enterkeyhint="go">
+    <button id="joinBtn" class="btn">登 船</button>
+    <div id="joinErr" class="err"></div>
+  </div>
+</section>
+
+<!-- 等待開賽 -->
+<section id="sLobby" class="screen">
+  <div class="titleBox">
+    <div class="crest"><i></i><span class="en">SEA OF THE GODS</span><i></i></div>
+    <h1 class="goldTxt">諸神之海</h1>
+  </div>
+  <div class="card">
+    <div class="meander"></div>
+    <div class="banner goldTxt"><span id="lobbyName"></span> 的戰船</div>
+    <div class="tips">
+      <div><b>🛡️</b>開賽後狂點盾牌划槳</div>
+      <div><b>⚡</b><span>小心眾神的考驗 <span class="evRow">🌀🎶☄️🌬️</span></span></div>
+      <div><b>🏝️</b>第一個抵達伊薩卡的人獲勝</div>
+    </div>
+    <div class="waiting">等待諸神開啟航道<span class="dots"></span></div>
+    <div class="count" id="lobbyCount"></div>
+  </div>
+</section>
+
+<!-- 比賽 -->
+<section id="sRace" class="screen">
+  <header class="hud">
+    <div class="hudTop">
+      <div class="who"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#b23b2c" stroke="#c9ccd2" stroke-width="2"/><circle cx="10" cy="10" r="3.2" fill="#e2b75a"/></svg><span id="myName"></span></div>
+      <div class="pctBox"><b id="pct">0%</b><small>VOYAGE</small></div>
+    </div>
+    <div class="route" id="route">
+      <svg id="routeSvg"></svg>
+      <div class="ends"><span>特洛伊</span><span>伊薩卡</span></div>
+    </div>
+    <div class="leader" id="leader"></div>
+  </header>
+
+  <div id="evCard" class="evCard">
+    <div class="medal"><span id="evIcon"></span><svg viewBox="0 0 64 64"><circle id="evRing" cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="100 100"/></svg></div>
+    <div class="evTxt"><div class="evName" id="evName"></div><div class="evAct" id="evAct"></div></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <div class="dodge" id="dodge"><div data-side="L" id="dL"></div><div data-side="R" id="dR"></div></div>
+
+  <div id="pad" class="pad">
+    <div class="shieldWrap" id="shieldWrap">
+      <div class="shield" id="shield"></div>
+      <div class="boss"><b>划</b></div>
+      <div class="x2">×2</div>
+    </div>
+    <div class="padCap">TAP TO ROW</div>
+    <div class="lockTxt" id="lockTxt"></div>
+  </div>
+
+  <div id="arrive" class="arrive">
+    <div class="wreath"><svg viewBox="0 0 120 120" class="laurel"></svg><span class="core">🏝️</span></div>
+    <div class="a1 goldTxt" id="a1"></div><div class="a2" id="a2"></div>
+  </div>
+  <div id="cd" class="cd"><div class="cdRing"><b class="goldTxt" id="cdNum"></b></div></div>
+</section>
+
+<!-- 結果 -->
+<section id="sDone" class="screen">
+  <div class="titleBox">
+    <div class="crest"><i></i><span class="en">VOYAGE COMPLETE</span><i></i></div>
+    <h1 class="goldTxt" style="font-size:36px">航程結束</h1>
+  </div>
+  <div class="card result tn" id="result">
+    <div class="meander"></div>
+    <div class="wreath"><svg viewBox="0 0 120 120" class="laurel"></svg>
+      <div class="rankMedal"><b id="rRank">…</b><small>名</small></div>
+    </div>
+    <div class="ofTotal" id="rTotal"></div>
+    <div class="line" id="rLine"></div>
+    <div class="flavor" id="rFlavor"></div>
+  </div>
+</section>
+
+<div id="flash" class="flash"></div>
+</div>
+
+<script src="core.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const app = $('app');
+
+  /* ───── 裝飾：月桂葉、盾牌鉚釘、航海圖 ───── */
+  function laurelSVG(id) {
+    let s = '';
+    for (const side of [-1, 1]) {
+      const pt = ph => [60 - side * 52 * Math.sin(ph), 60 + 52 * Math.cos(ph)];
+      let stem = '';
+      for (let a = 0; a <= 150; a += 10) { const [x, y] = pt(a * Math.PI / 180); stem += (a ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; }
+      s += `<path d="${stem}" fill="none" stroke="#b08a3a" stroke-width="2"/>`;
+      for (let k = 0; k < 10; k++) {
+        const ph = (14 + k * 13.5) * Math.PI / 180;
+        const [x, y] = pt(ph);
+        const tang = Math.atan2(-Math.sin(ph), -side * Math.cos(ph)) * 180 / Math.PI;
+        for (const io of [-1, 1]) {
+          const cx = x - side * Math.sin(ph) * io * 6, cy = y + Math.cos(ph) * io * 6;
+          const rot = tang + io * side * 28;
+          s += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="7.5" ry="3.2" transform="rotate(${rot.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="url(#${id})"/>`;
+        }
+      }
+    }
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#d4a94c"/><stop offset="1" stop-color="#8a6420"/></linearGradient></defs>` + s;
+  }
+  document.querySelectorAll('svg.laurel').forEach((el, i) => el.innerHTML = laurelSVG('lg' + i));
+  for (let i = 0; i < 16; i++) {
+    const r = document.createElement('i'); r.className = 'rivet';
+    r.style.transform = `rotate(${i * 22.5}deg) translateY(calc(-1 * (min(56vw,224px) / 2 + 1.5px)))`;
+    $('shieldWrap').appendChild(r);
+  }
+  let routePath = null, routeLen = 0;
+  function buildRoute() {
+    const svg = $('routeSvg'), W = svg.clientWidth || 300, H = 50;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const d = `M8 26 C ${W * .18} 6, ${W * .32} 44, ${W * .5} 24 S ${W * .8} 6, ${W - 8} 24`;
+    const st = ['🌬️', '☄️', '🎶', '🌀'];
+    svg.innerHTML = `
+      <path d="${d}" fill="none" stroke="rgba(243,230,196,.28)" stroke-width="2" stroke-dasharray="3 5"/>
+      <path id="rFill" d="${d}" fill="none" stroke="url(#rg)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+      <defs><linearGradient id="rg"><stop offset="0" stop-color="#b8862e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs>
+      <g id="rSt"></g>
+      <circle cx="8" cy="26" r="4" fill="#d4a94c"/><circle cx="${W - 8}" cy="24" r="5" fill="none" stroke="#8fe39a" stroke-width="2"/>
+      <g id="rShip"><path d="M-10 0 Q0 6 10 0 L13 -5 Q0 1 -12 -5Z" fill="#c9893f" stroke="#3a220e" stroke-width=".8"/>
+        <rect x="-.8" y="-17" width="1.6" height="15" fill="#2a170a"/><path d="M-7 -16 H7 V-7 Q0 -5 -7 -7Z" fill="#b23b2c" stroke="#efe2c2" stroke-width=".9"/></g>`;
+    routePath = svg.querySelector('#rFill'); routeLen = routePath.getTotalLength();
+    $('rSt').innerHTML = st.map((e, i) => {
+      const p = routePath.getPointAtLength(routeLen * (0.2 + i * 0.2));
+      return `<circle cx="${p.x}" cy="${p.y}" r="7" fill="#10173d" stroke="rgba(212,169,76,.7)"/><text x="${p.x}" y="${p.y + 3.5}" font-size="9" text-anchor="middle">${e}</text>`;
+    }).join('');
+    updateHud();
+  }
+
+  const SLOT = new URLSearchParams(location.search).get('slot') || '';   // 本機測試時可用 ?slot=2 開第二位玩家
+  const LS = {
+    get: k => { try { return localStorage.getItem(k + SLOT); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k + SLOT, v); } catch (e) { } }
+  };
+  const db = await GS.ready();
+  const P = s => GS.ROOT + '/' + s;
+
+  let pid = LS.get('gs_pid'); if (!pid) { pid = GS.uid(); LS.set('gs_pid', pid); }
+  let name = LS.get('gs_name') || '';
+  let game = {}, cfg = GS.cfgOf(null), round = 0, fin = null;
+  let st = { d: 0, f: 0 };
+  let ended = false, finishing = false, raceInit = 0;
+  let leader = null, myRank = 0, total = 0;
+  let unsub = { fin: null, rank: null, total: null, count: null, leader: null };
+
+  /* ───── 畫面切換 ───── */
+  let cur = '';
+  function show(id) {
+    if (cur === id) return; cur = id;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    if (id === 'sRace') requestAnimationFrame(buildRoute);
+  }
+
+  /* ───── 登船 ───── */
+  $('nameIn').value = name;
+  function doJoin() {
+    const n = GS.cleanName($('nameIn').value);
+    if (!n) { $('joinErr').textContent = '請輸入名字'; return; }
+    name = n; LS.set('gs_name', name);
+    $('nameIn').blur();
+    ensureJoined(); route();
+  }
+  $('joinBtn').addEventListener('click', doJoin);
+  $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+
+  /* ───── 資料庫監聽 ───── */
+  db.onConnected(ok => $('conn').classList.toggle('on', !ok));
+  db.on(P('game'), g => {
+    game = g || {}; cfg = GS.cfgOf(game);
+    const r = game.round || 1;
+    if (r !== round) { round = r; newRound(); }
+    route();
+  });
+
+  function resub(k, fn) { if (unsub[k]) unsub[k](); unsub[k] = fn ? fn() : null; }
+
+  async function newRound() {
+    ended = false; finishing = false; raceInit = 0; evt = null; stunUntil = 0; myRank = 0; total = 0; leader = null; lastKey = '';
+    evHide(); padState(); $('arrive').classList.remove('on');
+    const r = round;
+    resub('fin', () => db.on(P('finish/' + r), v => { fin = v; }));
+    resub('rank', () => db.on(P('results/' + r + '/ranks/' + pid), v => { myRank = v || 0; renderDone(); }));
+    resub('total', () => db.on(P('results/' + r + '/total'), v => { total = v || 0; renderDone(); }));
+    resub('count', () => db.on(P('counts/' + r), v => { $('lobbyCount').innerHTML = v ? `已有 <b>${v}</b> 艘戰船登船` : ''; }));
+    resub('leader', null);
+    if (+LS.get('gs_round') === r) {             // 同一局重新整理 → 還原進度
+      restoring = true;
+      try {
+        const me = await db.get(P('players/' + pid));
+        if (me && r === round) { st.d = Math.max(st.d, me.d || 0); st.f = me.f || 0; if (st.f) finishing = true; }
+      } catch (e) { console.error(e); }
+      restoring = false; updateHud();
+      if (st.f && raceInit === r) showArrive(st.f);
+    } else {
+      st = { d: 0, f: 0 }; LS.set('gs_round', r);
+    }
+    if (name) ensureJoined();
+    route();
+  }
+
+  let joining = false;
+  async function ensureJoined() {
+    if (!name || joining || !round) return;
+    if (+LS.get('gs_joined') === round) { send(true); return; }
+    joining = true;
+    try {
+      await db.txn(P('counts/' + round), c => (c || 0) + 1);
+      LS.set('gs_joined', round);
+      await send(true);
+    } catch (e) { console.error(e); }
+    joining = false;
+  }
+
+  /* ───── 寫入進度（每 1.5 秒一次，有變化才寫） ───── */
+  let lastKey = '', sending = false, restoring = false;
+  async function send(force) {
+    if (!name || !round || restoring) return;
+    const d = Math.floor(st.d);
+    const pl = { n: name, d, s: GS.score(d, st.f), e: evt ? evt.type : '', f: st.f || 0, t: Math.round(db.now()) };
+    const key = pl.d + '|' + pl.f + '|' + pl.e + '|' + name;
+    if (!force && key === lastKey) return;
+    if (sending && !force) return;
+    sending = true;
+    try { await db.set(P('players/' + pid), pl); lastKey = key; }
+    catch (e) { console.error(e); }
+    finally { sending = false; }
+  }
+  setInterval(() => { if (game.status === 'racing' && !ended) send(false); }, 1500);
+
+  /* ───── 流程判斷 ───── */
+  function route() {
+    if (!name) { show('sJoin'); return; }
+    $('lobbyName').textContent = name; $('myName').textContent = name;
+    const s = game.status || 'lobby';
+    if (s === 'lobby') { show('sLobby'); return; }
+    if (s === 'racing') {
+      if (ended) { show('sDone'); return; }
+      show('sRace'); startRace(); return;
+    }
+    if (s === 'ended') { if (!ended) endRace(); show('sDone'); }
+  }
+
+  function startRace() {
+    if (raceInit === round) return; raceInit = round;
+    const now = db.now();
+    nextEv = Math.max(now, game.startAt || now) + rnd(4, 7) * 1000;
+    resub('leader', () => db.onTop(P('players'), 's', 1, a => { leader = a[0] || null; renderLeader(); }));
+    updateHud();
+    if (st.f) showArrive(st.f);
+  }
+
+  function racingActive() {
+    return game.status === 'racing' && !ended && !finishing && !st.f && db.now() >= (game.startAt || 0);
+  }
+
+  function endRace() {
+    if (ended) return; ended = true;
+    evt = null; evHide(); $('dodge').classList.remove('on'); padState();
+    send(true); resub('leader', null);
+    renderDone(); show('sDone');
+  }
+
+  /* ───── 終點 ───── */
+  async function finish() {
+    if (finishing || st.f) return; finishing = true;
+    st.d = cfg.target; evt = null; evHide(); $('dodge').classList.remove('on'); padState();
+    showArrive(0);
+    vib([60, 40, 60, 40, 200]);
+    try {
+      const r = await db.txn(P('finish/' + round), c => {
+        c = c || {}; c.count = (c.count || 0) + 1; if (!c.firstAt) c.firstAt = Math.round(db.now()); return c;
+      });
+      if (r.committed && r.val) st.f = r.val.count;
+    } catch (e) { console.error(e); }
+    await send(true);
+    showArrive(st.f);
+  }
+  function showArrive(order) {
+    $('a1').textContent = '抵達伊薩卡';
+    $('a2').innerHTML = order ? `你是第 <b style="color:#f3d58a;font-size:20px">${order}</b> 位抵達的勇士<br>等待其他戰船靠岸<span class="dots"></span>` : '確認抵達順序<span class="dots"></span>';
+    $('arrive').classList.add('on');
+  }
+
+  /* ───── 事件卡 / 提示 ───── */
+  let toastTimer = 0;
+  function evShow(type, icon, title, act) {
+    const c = $('evCard'); c.className = 'evCard on ' + type;
+    $('evIcon').textContent = icon; $('evName').textContent = title; $('evAct').textContent = act || '';
+    $('toast').classList.remove('on');
+  }
+  function evAct(t) { $('evAct').textContent = t; }
+  function evHide() { $('evCard').className = 'evCard'; }
+  function toast(msg, cls) {
+    const t = $('toast'); t.textContent = msg; t.className = 'toast on ' + (cls || '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1500);
+  }
+  function padState(cls, txt) {
+    $('pad').className = 'pad' + (cls ? ' ' + cls : '');
+    $('lockTxt').textContent = txt || '';
+  }
+
+  /* ───── 突發事件 ───── */
+  let evt = null, nextEv = 0, stunUntil = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const FREQ = { low: [9, 13], mid: [6, 10], high: [4, 7] };
+  const W = { wp: 30, sr: 25, cy: 25, ae: 20 };
+  function scheduleNext() { const f = FREQ[cfg.freq] || FREQ.mid; nextEv = db.now() + rnd(f[0], f[1]) * 1000; }
+  function pickEvent() {
+    const list = Object.keys(W).filter(k => cfg.ev[k]); if (!list.length) return null;
+    let r = Math.random() * list.reduce((s, k) => s + W[k], 0);
+    for (const k of list) { r -= W[k]; if (r < 0) return k; }
+    return list[0];
+  }
+  function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+
+  function startEvent(k, now) {
+    if (k === 'wp') { evt = { type: k, t0: now, until: now + 5000, dur: 5000, count: 0, need: 12 }; evShow('wp', '🌀', '卡律布狄斯漩渦', '狂點盾牌掙脫　0 / 12'); }
+    if (k === 'sr') { evt = { type: k, t0: now, until: now + 1300, dur: 1300, phase: 'warn', hit: 0 }; evShow('sr', '🎶', '賽蓮的歌聲傳來…', '準備停槳！'); }
+    if (k === 'cy') {
+      const side = Math.random() < 0.5 ? 'L' : 'R';
+      evt = { type: k, t0: now, until: now + 1800, dur: 1800, side };
+      evShow('cy', '☄️', '獨眼巨人丟來巨石！', `往沒有石頭的${side === 'L' ? '右' : '左'}邊閃`);
+      const rock = side === 'L' ? $('dL') : $('dR'), safe = side === 'L' ? $('dR') : $('dL');
+      rock.className = 'rock'; rock.innerHTML = '<span>☄️</span>巨石';
+      safe.className = 'safe'; safe.innerHTML = `<span>${side === 'L' ? '➡' : '⬅'}</span>閃這邊`;
+      $('dodge').classList.add('on'); padState('lock', '⬆ 點上方閃避');
+      boulder = { side, t0: now, state: 'fall' };
+    }
+    if (k === 'ae') { evt = { type: k, t0: now, until: now + 4000, dur: 4000 }; evShow('ae', '🌬️', '風神之袋打開了！', '4 秒內划槳距離加倍'); padState('gold'); }
+    vib(150);
+  }
+  function endEvent(msg, cls) {
+    evt = null; $('dodge').classList.remove('on');
+    if (db.now() >= stunUntil) padState();
+    evHide(); toast(msg, cls); scheduleNext();
+  }
+  function tickEvent(now) {
+    if (!evt) return;
+    $('evRing').setAttribute('stroke-dasharray', `${Math.max(0, Math.min(100, (evt.until - now) / evt.dur * 100)).toFixed(1)} 100`);
+    if (evt.type === 'wp' && now >= evt.until) { shake = 0.8; endEvent('🌀 被漩渦拖住了一陣子…', 'bad'); return; }
+    if (evt.type === 'sr') {
+      if (evt.phase === 'warn' && now >= evt.until) {
+        evt.phase = 'active'; evt.until = now + 3000; evt.dur = 3000; padState('siren', '🙉 別划！');
+        evShow('sr', '🙉', '別划！摀住耳朵', '這 3 秒划槳會被誘惑而倒退'); vib([80, 60, 80]);
+      } else if (evt.phase === 'active' && now >= evt.until) {
+        if (evt.hit === 0) { st.d = Math.min(cfg.target - 1, st.d + 5); endEvent('🛡️ 抵抗了誘惑！順流 +5', 'good'); }
+        else endEvent(`🎶 被迷惑了… 倒退 ${evt.hit * 2}`, 'bad');
+        updateHud();
+      }
+      return;
+    }
+    if (evt.type === 'cy' && now >= evt.until) {
+      stunUntil = now + 2000; shake = 1; if (boulder) boulder.state = 'hit';
+      padState('lock', '💫 暈眩中');
+      setTimeout(() => { if (!evt && db.now() >= stunUntil - 50) padState(); }, 2000);
+      endEvent('💥 被巨石砸中！暈眩 2 秒', 'bad'); vib(300); return;
+    }
+    if (evt.type === 'ae' && now >= evt.until) { padState(); endEvent('順風結束，繼續划！', ''); }
+  }
+
+  /* ───── 點擊 ───── */
+  const tapTimes = [];
+  const pad = $('pad');
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); tap(); }, { passive: false });
+  pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  $('dodge').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!evt || evt.type !== 'cy' || !racingActive()) return;
+    const el = e.target.closest('[data-side]'); if (!el) return;
+    if (el.dataset.side !== evt.side) { if (boulder) boulder.state = 'miss'; padState(); endEvent('✨ 閃過了！好身手', 'good'); }
+    else { evt.until = 0; tickEvent(db.now()); }
+  }, { passive: false });
+
+  function ripple() {
+    const r = document.createElement('i'); r.className = 'rip';
+    $('shieldWrap').appendChild(r); setTimeout(() => r.remove(), 520);
+    pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 70);
+  }
+  function tap() {
+    if (!racingActive()) return;
+    const now = db.now();
+    if (evt && evt.type === 'cy') return;
+    if (now < stunUntil) { shake = 0.5; return; }
+    const pn = performance.now();
+    while (tapTimes.length && pn - tapTimes[0] > 1000) tapTimes.shift();
+    if (tapTimes.length >= 15) return;               // 防連點程式：每秒最多 15 下有效
+    tapTimes.push(pn);
+    ripple();
+    if (evt && evt.type === 'wp') {
+      evt.count++; evAct(`狂點盾牌掙脫　${evt.count} / ${evt.need}`); kick(0.4);
+      if (evt.count >= evt.need) endEvent('💨 掙脫漩渦！', 'good');
+      return;
+    }
+    if (evt && evt.type === 'sr' && evt.phase === 'active') {
+      evt.hit++; st.d = Math.max(0, st.d - 2); flashRed(); updateHud(); return;
+    }
+    const m = evt && evt.type === 'ae' ? 2 : 1;
+    st.d += m; kick(1); pop('+' + m, m > 1);
+    if (st.d >= cfg.target) finish();
+    updateHud();
+  }
+  function flashRed() { const f = $('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60); vib(40); }
+
+  /* ───── HUD ───── */
+  function updateHud() {
+    const p = Math.min(100, Math.floor(st.d / cfg.target * 100));
+    $('pct').textContent = p + '%';
+    if (routePath) {
+      $('rFill').setAttribute('stroke-dasharray', `${p} 100`);
+      const pt = routePath.getPointAtLength(routeLen * p / 100);
+      $('rShip').setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y + 1).toFixed(1)})`);
+    }
+  }
+  function renderLeader() {
+    const el = $('leader');
+    if (!leader) { el.innerHTML = ''; return; }
+    const sp = document.createElement('span');
+    if (leader.key === pid) { sp.className = 'me'; sp.textContent = '👑 你正在領航！'; }
+    else sp.textContent = `👑 領航　${leader.n}　${GS.pct(leader, cfg)}%`;
+    el.replaceChildren(sp);
+  }
+  function renderDone() {
+    if (!ended && game.status !== 'ended') return;
+    const p = st.f ? 100 : Math.min(99, Math.floor(st.d / cfg.target * 100));
+    $('result').className = 'card result ' + (myRank === 1 ? 't1' : myRank === 2 ? 't2' : myRank === 3 ? 't3' : 'tn');
+    $('rRank').textContent = myRank || '…';
+    $('rTotal').textContent = myRank && total ? `共 ${total} 艘戰船` : (myRank ? '' : '計算名次中…');
+    $('rLine').textContent = st.f ? `第 ${st.f} 位抵達伊薩卡` : (st.d > 0 ? `完成了 ${p}% 的航程` : '本局已結束');
+    $('rFlavor').innerHTML = myRank && myRank <= 3 ? '眾神為你加冕！<br>請留意台上的頒獎'
+      : st.f ? '你平安回到了故鄉伊薩卡'
+      : st.d > 0 ? '奧德修斯也花了十年才回家<br>下次再戰！' : '請等待下一局開航';
+  }
+
+  /* ───── 畫面繪製 ───── */
+  const cv = $('sea'), ctx = cv.getContext('2d');
+  let W0 = 0, H0 = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W0 = app.clientWidth; H0 = app.clientHeight;
+    cv.width = W0 * DPR; cv.height = H0 * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (cur === 'sRace') buildRoute();
+  }
+  addEventListener('resize', resize); resize();
+  if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(app);
+
+  let last = performance.now(), scroll = 0, phase = 0, energy = 0, shake = 0, boulder = null, lastCd = '';
+  const parts = [], pops = [];
+  function kick(k) {
+    energy += k;
+    for (let i = 0; i < 3; i++) parts.push({ x: rnd(-90, 90), y: 0, vx: rnd(-40, 10), vy: rnd(-140, -60), life: 1 });
+  }
+  function pop(txt, gold) { pops.push({ x: rnd(-40, 40), txt, gold, life: 1 }); }
+
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    const t = ts / 1000, now = db.now();
+
+    // 比賽狀態檢查
+    const cd = $('cd');
+    if (game.status === 'racing' && !ended && cur === 'sRace') {
+      const sa = game.startAt || 0;
+      let txt = '';
+      if (now < sa) txt = String(Math.min(3, Math.ceil((sa - now) / 1000)));
+      else if (now - sa < 900) txt = '啟航';
+      if (txt) {
+        cd.classList.add('on'); cd.classList.toggle('word', txt === '啟航');
+        if (txt !== lastCd) { $('cdNum').textContent = txt; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); lastCd = txt; }
+      } else { cd.className = 'cd'; lastCd = ''; }
+      if (now >= GS.endAt(game, fin)) endRace();
+      else if (racingActive()) {
+        if (!evt && now >= nextEv) {
+          const pr = st.d / cfg.target, k = pr > 0.04 && pr < 0.9 ? pickEvent() : null;
+          if (k) startEvent(k, now); else scheduleNext();
+        } else tickEvent(now);
+      }
+    } else { cd.className = 'cd'; lastCd = ''; }
+
+    // 外框尺寸變了（視窗縮放、面板拉寬、螢幕縮放比例改變）就立刻重設畫布，避免殘影
+    if (app.clientWidth !== W0 || app.clientHeight !== H0 || Math.min(2, window.devicePixelRatio || 1) !== DPR) resize();
+    energy *= Math.pow(0.12, dt);
+    const speed = Math.min(1.7, energy * 0.38);
+    const w = W0, h = H0, S = Math.min(h * 0.00105, w * 0.0024);
+    scroll += (25 + speed * 240) * dt * S * 1.4;
+    phase += (0.9 + speed * 7) * dt;
+    shake = Math.max(0, shake - dt * 1.6);
+
+    const hy = h * 0.31, sx = w * 0.46 + (Math.random() - 0.5) * shake * 14, sy = h * 0.5 + Math.sin(t * 2) * 3 * S;
+    const e = evt ? evt.type : '';
+    GS.drawScene(ctx, w, h, hy, scroll, t, S, { type: e, side: evt && evt.side });
+    if (e === 'wp') GS.drawWhirl(ctx, sx, sy + 12 * S, 220 * S, t);
+    let tilt = Math.sin(t * 1.6) * 0.02;
+    if (e === 'wp') tilt += Math.sin(t * 7) * 0.08;
+    if (now < stunUntil) tilt += Math.sin(t * 30) * 0.03;
+    GS.drawShipOnWater(ctx, sx, sy, Math.min(h * 0.00118, w * 0.00245), { phase, tilt, t, speed, glow: e === 'ae', billow: 10 + speed * 8 });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.life -= dt * 1.8; p.vy += 380 * dt; p.x += p.vx * dt; p.y += p.vy * dt * 0.6;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(220,240,255,${p.life * 0.8})`;
+      ctx.beginPath(); ctx.arc(sx + p.x * S, sy + 10 * S + p.y * S, 3 * S, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i]; p.life -= dt * 1.6; if (p.life <= 0) { pops.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.fillStyle = p.gold ? '#ffd76e' : '#f3e6c4';
+      ctx.font = `800 ${Math.round(22 * S + 6)}px Cinzel,serif`; ctx.textAlign = 'center';
+      ctx.fillText(p.txt, sx + 120 * S + p.x * S, sy - 230 * S - (1 - p.life) * 60); ctx.globalAlpha = 1;
+    }
+    if (e === 'sr') {
+      ctx.fillStyle = evt.phase === 'active' ? 'rgba(255,110,190,.16)' : 'rgba(255,110,190,.07)'; ctx.fillRect(0, 0, w, h);
+      GS.drawNotes(ctx, sx, sy - 120 * S, t, S * 1.2);
+    }
+    if (e === 'ae') GS.drawWind(ctx, w, h * 0.6, t);
+    if (boulder) {
+      const k = Math.min(1, (now - boulder.t0) / 1800);
+      const bx = boulder.side === 'L' ? w * 0.17 : w * 0.83;
+      if (boulder.state === 'fall') GS.drawBoulder(ctx, bx, -40 + (sy - 40 * S + 40) * k * k, 34 * S + 10, t * 5);
+      else {
+        if (!boulder.t1) boulder.t1 = now;
+        const q = (now - boulder.t1) / 700;
+        if (q > 1) boulder = null;
+        else {
+          const px = boulder.state === 'hit' ? sx : bx;
+          ctx.fillStyle = `rgba(220,240,255,${1 - q})`;
+          for (let i = 0; i < 10; i++) { const a = -Math.PI * (i / 9); ctx.beginPath(); ctx.arc(px + Math.cos(a) * 60 * S * q * 1.5, sy - Math.sin(a) * 90 * S * q, 6 * S, 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+    }
+    if (now < stunUntil) { ctx.font = `${Math.round(28 * S + 6)}px serif`; ctx.textAlign = 'center'; ctx.fillText('💫', sx + Math.sin(t * 8) * 30 * S, sy - 230 * S); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  route();
+})();
+</script>
+</body>
+</html>
