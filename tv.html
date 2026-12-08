@@ -20,7 +20,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
 .en{font-family:'Cinzel',serif;letter-spacing:.35em;color:var(--gold)}
 .ov{position:absolute;inset:0;display:none;z-index:10}
 #stage[data-phase="lobby"] .lobby,#stage[data-phase="countdown"] .cdv,#stage[data-phase="race"] .race,
-#stage[data-phase="ended"] .endv,#stage[data-phase="podium"] .podium{display:block}
+#stage[data-phase="ended"][data-mode="solo"] .endv,#stage[data-phase="ended"][data-mode="team"] .tbv,#stage[data-phase="podium"] .podium{display:block}
+.tbc{display:inline-block;font-style:normal;font-weight:800;color:#2a170a;background:linear-gradient(180deg,#fbe7a6,#d4a94c);border-radius:10px;
+  padding:0 10px;margin-right:10px;font-size:.62em;vertical-align:.18em;letter-spacing:.04em;white-space:nowrap}
 /* 等待 */
 .lobby .box{position:absolute;left:0;right:0;top:90px;text-align:center}
 .lobby h1{font-size:150px;letter-spacing:.2em;color:var(--gold2);text-shadow:0 0 40px rgba(212,169,76,.6),0 8px 0 #3a220e;margin:10px 0}
@@ -35,9 +37,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
 .cdv .num.word{font-size:220px;letter-spacing:.2em}
 /* 比賽中 */
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;transition:opacity .3s}
-.tag .crown{font-size:40px}
-.tag .nm{font-size:54px;font-weight:800;color:var(--gold2);text-shadow:0 0 20px rgba(0,0,0,.9),0 4px 0 #3a220e;letter-spacing:.06em}
-.tag .pc{font-family:'Cinzel',serif;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
+.tag .crown{font-size:32px;line-height:1}
+.tag .nm{font-size:46px;line-height:1.15;font-weight:800;color:var(--gold2);text-shadow:0 0 20px rgba(0,0,0,.9),0 4px 0 #3a220e;letter-spacing:.06em}
+.tag .pc{font-family:'Cinzel',serif;font-size:28px;color:#fff;text-shadow:0 2px 8px #000}
+.tag .tb{display:inline-block;font-size:24px;font-weight:800;color:#2a170a;background:linear-gradient(180deg,#fbe7a6,#d4a94c);border-radius:14px;padding:0 14px;margin-bottom:4px}
+.tag .tb:empty{display:none}
 .board{position:absolute;right:48px;top:70px;width:470px;background:rgba(6,10,32,.82);border:2px solid rgba(212,169,76,.7);
   border-radius:20px;padding:20px 24px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .board h3{font-size:30px;letter-spacing:.3em;color:var(--gold2);text-align:center;margin-bottom:10px}
@@ -50,7 +54,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
 .row .bar{grid-column:2/3;height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
 .row .bar i{display:block;height:100%;background:linear-gradient(90deg,#c8963c,#f3d58a);transition:width 1.2s linear}
 .row .pc{font-family:'Cinzel',serif;font-size:26px;text-align:right}
-.toast{position:absolute;left:60px;top:70px;max-width:1240px;font-size:38px;padding:16px 30px;border-radius:16px;
+.toast{position:absolute;left:50px;top:46px;max-width:1300px;font-size:34px;padding:12px 28px;border-radius:16px;
   background:rgba(6,10,32,.88);border:2px solid var(--gold);opacity:0;transform:translateY(-20px);transition:.35s;letter-spacing:.04em}
 .toast.on{opacity:1;transform:none}
 .grace{position:absolute;right:48px;top:570px;width:470px;text-align:center;display:none;
@@ -98,7 +102,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.6s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
 .p1{--pc:#e2b75a;--pg:rgba(255,215,120,.6)}.p2{--pc:#c3c8d0;--pg:rgba(220,225,235,.35)}.p3{--pc:#c07a3a;--pg:rgba(220,140,70,.35)}
-.pod .info{font-size:26px;opacity:.9;margin:8px 0 14px}
+.pod .info{font-size:26px;margin:8px 0 14px;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
 .pod .blk{position:relative;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:44px;overflow:hidden;
   font-family:'Cinzel',serif;font-weight:900;font-size:130px;color:rgba(40,20,5,.72);text-shadow:0 2px 0 rgba(255,255,255,.35);
   box-shadow:inset 0 -40px 70px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.6),0 0 50px rgba(0,0,0,.6)}
@@ -111,6 +115,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
 .pflash{position:absolute;inset:0;z-index:3;background:#eef2ff;opacity:0;pointer-events:none}
 .podium.go .pflash{animation:pflash .75s 6.1s}
 @keyframes pflash{0%{opacity:0}4%{opacity:.9}12%{opacity:.15}22%{opacity:.75}40%{opacity:.08}100%{opacity:0}}
+/* 桌隊排名 */
+.tbv .box{position:absolute;left:240px;right:240px;top:56px;bottom:52px;background:rgba(6,10,32,.88);border:2px solid var(--gold);
+  border-radius:28px;padding:24px 60px 18px;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.tbv h2{font-size:64px;letter-spacing:.3em;padding-left:.3em;color:var(--gold2);text-shadow:0 0 30px rgba(212,169,76,.5);line-height:1.1}
+.tbv .en{font-size:20px;margin:4px 0 16px}
+.tbv ol{list-style:none;display:flex;flex-direction:column;gap:6px;text-align:left}
+.tbv li{display:grid;grid-template-columns:76px 190px 1fr 150px 210px;align-items:center;gap:18px;padding:3px 20px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(212,169,76,.2);opacity:0;transform:translateX(-60px)}
+.tbv.go li{animation:tbIn .6s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes tbIn{to{opacity:1;transform:none}}
+.tbv li b{font-family:'Cinzel',serif;font-size:38px;font-weight:900;color:var(--gold);text-align:center}
+.tbv li .t{font-size:36px;font-weight:900;white-space:nowrap}
+.tbv li .bar{height:14px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.tbv li .bar i{display:block;height:100%;background:linear-gradient(90deg,#c8963c,#f3d58a)}
+.tbv li .sc{font-family:'Cinzel',serif;font-size:36px;font-weight:800;color:var(--gold2);text-align:right}
+.tbv li .sc small{font-size:22px;margin-left:2px}
+.tbv li em{font-style:normal;font-size:22px;opacity:.8;text-align:right;white-space:nowrap}
+.tbv li.k1{background:linear-gradient(90deg,rgba(255,215,110,.28),rgba(255,215,110,.06));border-color:#ffe27a;box-shadow:0 0 30px rgba(255,215,110,.35)}
+.tbv li.k1 b,.tbv li.k1 .t{color:#ffe27a}
+.tbv li.k2{background:linear-gradient(90deg,rgba(220,225,235,.2),rgba(220,225,235,.04));border-color:#c3c8d0}
+.tbv li.k2 b{color:#eef0f3}
+.tbv li.k3{background:linear-gradient(90deg,rgba(220,140,70,.22),rgba(220,140,70,.04));border-color:#c07a3a}
+.tbv li.k3 b{color:#f2c39a}
+.tbv .note{margin-top:auto;padding-top:10px;font-size:22px;opacity:.6;letter-spacing:.1em}
 .conn{position:absolute;right:16px;bottom:34px;z-index:20;width:14px;height:14px;border-radius:50%;background:#3c3;box-shadow:0 0 8px #3c3}
 .conn.off{background:#e33;box-shadow:0 0 10px #e33}
 </style>
@@ -126,14 +154,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
       <h1>諸神之海</h1>
       <div class="sub">由特洛伊出發，穿越眾神的考驗，划向伊薩卡</div>
     </div>
-    <div class="cnt">已登船<b id="joined">0</b>艘戰船<div class="hint">掃描 QR Code，輸入名字登船</div></div>
+    <div class="cnt">已登船<b id="joined">0</b>艘戰船<div class="hint" id="lobbyHint">掃描 QR Code，輸入名字登船</div></div>
   </section>
 
   <section class="ov cdv"><div class="num" id="cdNum">3</div></section>
 
   <section class="ov race">
-    <div class="tag" id="tag"><div class="crown">🏆</div><div class="nm" id="tagName"></div><div class="pc" id="tagPct"></div></div>
-    <aside class="board"><h3><small>LEADERBOARD</small>領航榜</h3><div id="top5"></div></aside>
+    <div class="tag" id="tag"><div class="crown">🏆</div><div class="tb" id="tagTb"></div><div class="nm" id="tagName"></div><div class="pc" id="tagPct"></div></div>
+    <aside class="board"><h3 id="boardTitle"><small>LEADERBOARD</small>領航榜</h3><div id="top5"></div></aside>
     <div class="toast" id="toast"></div>
     <div class="grace" id="grace"><div class="g1" id="g1"></div><div class="g2" id="g2"></div><div class="g3">秒後航道關閉</div></div>
   </section>
@@ -148,7 +176,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
   </section>
 
   <section class="ov podium" id="podium">
-    <h2>眾神的冠冕</h2>
+    <h2 id="podTitle">眾神的冠冕</h2>
     <div class="en">CHAMPIONS OF THE SEA</div>
     <div class="pods">
       <div class="pod p2"><div class="lau"><svg class="laurel" data-tone="silver" viewBox="0 0 120 120"></svg></div><div class="plate"><span class="nm" id="pn2"></span></div><div class="info" id="pi2"></div><div class="blk">2</div></div>
@@ -156,6 +184,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
       <div class="pod p3"><div class="lau"><svg class="laurel" data-tone="bronze" viewBox="0 0 120 120"></svg></div><div class="plate"><span class="nm" id="pn3"></span></div><div class="info" id="pi3"></div><div class="blk">3</div></div>
     </div>
     <div class="pflash"></div>
+  </section>
+  <section class="ov tbv" id="tbv">
+    <div class="box">
+      <h2>航程結束・最強艦隊</h2>
+      <div class="en">THE VOYAGE IS OVER ・ FLEET RANKING</div>
+      <ol id="tbList"></ol>
+      <div class="note" id="tbNote"></div>
+    </div>
   </section>
   <div class="conn" id="conn"></div>
 </div>
@@ -196,18 +232,31 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
   const P = s => GS.ROOT + '/' + s;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let game = {}, cfg = GS.cfgOf(null), round = 0, fin = null, top = [], joined = 0;
+  let game = {}, cfg = GS.cfgOf(null), round = 0, fin = null, top = [], joined = 0, tbRes = null;
+  const TEAM = () => GS.isTeam(cfg);
+  const tbTag = p => TEAM() && p && p.tb ? `<i class="tbc">${esc(GS.tbShort(p.tb))}</i>` : '';
+  let liveTb = [], liveAt = 0;
+  /* 團體賽比賽中：每 2.5 秒讀一次全部玩家，算即時艦隊榜 */
+  async function pullLive() {
+    liveAt = performance.now();
+    try { const all = await db.get(P('players')) || {}; liveTb = GS.tableRank(all, cfg); renderBoard(); } catch (e) { console.error(e); }
+  }
   const subs = {};
   function resub(k, fn) { if (subs[k]) subs[k](); subs[k] = fn(); }
 
   db.onConnected(ok => $('conn').classList.toggle('off', !ok));
   db.on(P('game'), g => {
     game = g || {}; cfg = GS.cfgOf(game);
+    stage.dataset.mode = TEAM() ? 'team' : 'solo';
+    $('lobbyHint').textContent = TEAM() ? '掃描 QR Code，選擇桌號、輸入名字登船' : '掃描 QR Code，輸入名字登船';
+    $('podTitle').textContent = TEAM() ? '最強艦隊' : '眾神的冠冕';
     const r = game.round || 1;
     if (r !== round) {
+      liveTb = []; tbRes = null;
       round = r; fin = null; top = []; lead = { key: '', d: 0, speed: 0 }; prevE = {}; markers = {};
       resub('fin', () => db.on(P('finish/' + r), v => { fin = v; }));
       resub('cnt', () => db.on(P('counts/' + r), v => { joined = v || 0; $('joined').textContent = joined; }));
+      resub('tbr', () => db.on(P('results/' + r + '/tables'), v => { tbRes = v; if (phase === 'ended') renderTables(); if (phase === 'podium') renderPodium(); }));
     }
   });
   db.onTop(P('players'), 's', 10, a => { top = a; onTop(); });
@@ -222,17 +271,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
     const L = top[0], pn = performance.now();
     if (L) {
       if (lead.key !== L.key) {
-        if (lead.key && raceLive()) toast(`⚓ 新的領航者：<b style="color:#f3d58a">${esc(L.n)}</b>！`);
-        lead = { key: L.key, n: L.n, d: L.d || 0, f: L.f, e: L.e, t: pn, speed: lead.speed || 0 };
+        if (lead.key && raceLive()) toast(`⚓ 新的領航者：${tbTag(L)}<b style="color:#f3d58a">${esc(L.n)}</b>！`);
+        lead = { key: L.key, n: L.n, tb: L.tb, d: L.d || 0, f: L.f, e: L.e, t: pn, speed: lead.speed || 0 };
       } else {
         const dtp = (pn - lead.t) / 1000;
         if (dtp > 0.3) { const sp = ((L.d || 0) - lead.d) / dtp; lead.speed = lead.speed * 0.4 + Math.max(0, sp) * 0.6; lead.t = pn; }
-        lead.d = L.d || 0; lead.f = L.f; lead.e = L.e; lead.n = L.n;
+        lead.d = L.d || 0; lead.f = L.f; lead.e = L.e; lead.n = L.n; lead.tb = L.tb;
       }
     }
     if (raceLive()) {
       top.slice(0, 5).forEach((p, i) => {
-        if (p.e && p.e !== prevE[p.key] && GS.EVENTS[p.e]) toast(`${GS.EVENTS[p.e].icon} 第 ${i + 1} 名 <b style="color:#f3d58a">${esc(p.n)}</b> ${GS.EVENTS[p.e].tv}`);
+        if (p.e && p.e !== prevE[p.key] && GS.EVENTS[p.e]) toast(`${GS.EVENTS[p.e].icon} 第 ${i + 1} 名 ${tbTag(p)}<b style="color:#f3d58a">${esc(p.n)}</b> ${GS.EVENTS[p.e].tv}`);
       });
     }
     prevE = {}; top.forEach(p => prevE[p.key] = p.e || '');
@@ -242,29 +291,58 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
   }
 
   function renderBoard() {
+    if (TEAM()) {
+      $('boardTitle').innerHTML = '<small>FLEET BOARD</small>艦隊榜';
+      $('top5').innerHTML = liveTb.slice(0, 5).map((x, i) =>
+        `<div class="row"><div class="rk">${i + 1}</div><div><div class="nm">第 ${x.tb} 桌<span style="font-size:20px;opacity:.7;margin-left:10px">${x.n} 艘</span></div><div class="bar"><i style="width:${Math.min(100, x.sc)}%"></i></div></div><div class="pc">${Math.round(x.sc)}</div></div>`).join('')
+        || '<div style="text-align:center;opacity:.6;font-size:24px;padding:20px">等待艦隊出航…</div>';
+      return;
+    }
+    $('boardTitle').innerHTML = '<small>LEADERBOARD</small>領航榜';
     $('top5').innerHTML = top.slice(0, 5).map((p, i) => {
       const pc = GS.pct(p, cfg), ev = p.e && GS.EVENTS[p.e] ? `<span class="ev">${GS.EVENTS[p.e].icon}</span>` : '';
-      return `<div class="row"><div class="rk">${i + 1}</div><div><div class="nm">${esc(p.n)}${ev}</div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pc">${p.f ? '🏝' : pc + '%'}</div></div>`;
+      return `<div class="row"><div class="rk">${i + 1}</div><div><div class="nm">${tbTag(p)}${esc(p.n)}${ev}</div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pc">${p.f ? '🏝' : pc + '%'}</div></div>`;
     }).join('') || '<div style="text-align:center;opacity:.6;font-size:24px;padding:20px">等待戰船出航…</div>';
   }
 
   function infoOf(p) { return p.f ? `第 ${p.f} 位抵達伊薩卡` : `航程 ${GS.pct(p, cfg)}%`; }
   function renderEnd() {
-    $('top10').innerHTML = top.slice(0, 10).map((p, i) => `<li><b>${i + 1}</b><span>${esc(p.n)}</span><em>${infoOf(p)}</em></li>`).join('');
+    $('top10').innerHTML = top.slice(0, 10).map((p, i) => `<li><b>${i + 1}</b><span>${tbTag(p)}${esc(p.n)}</span><em>${infoOf(p)}</em></li>`).join('');
   }
   function renderPodium() {
+    if (TEAM()) {
+      const arr = Object.values(tbRes || {}).filter(x => x && x.r).sort((a, b) => a.r - b.r);
+      [1, 2, 3].forEach(i => {
+        const x = arr[i - 1];
+        $('pn' + i).textContent = x ? GS.tbTxt(x.tb) : '—';
+        $('pi' + i).textContent = x ? `${x.sc} 分・${x.n} 艘・抵達 ${x.fin}` : '';
+      });
+      return;
+    }
     [1, 2, 3].forEach(i => {
       const p = top[i - 1];
       $('pn' + i).textContent = p ? p.n : '—';
-      $('pi' + i).textContent = p ? infoOf(p) : '';
+      $('pi' + i).textContent = p ? (p.tb ? GS.tbTxt(p.tb) + '｜' : '') + infoOf(p) : '';
     });
+  }
+  /* 桌隊排名：前 10 桌，由第 10 名往上依序出現 */
+  function renderTables() {
+    const arr = Object.values(tbRes || {}).filter(x => x && x.r).sort((a, b) => a.r - b.r).slice(0, 10);
+    const n = arr.length;
+    $('tbList').innerHTML = arr.map((x, i) =>
+      `<li class="${x.r <= 3 ? 'k' + x.r : ''}" style="animation-delay:${((n - 1 - i) * 0.32 + (x.r === 1 ? 0.6 : 0)).toFixed(2)}s">
+        <b>${x.r}</b><span class="t">第 ${x.tb} 桌</span><div class="bar"><i style="width:${Math.min(100, x.sc)}%"></i></div>
+        <span class="sc">${x.sc}<small>分</small></span><em>${x.n} 艘・抵達 ${x.fin}</em></li>`).join('')
+      || '<li style="opacity:1;transform:none;display:block;text-align:center">尚無桌隊資料</li>';
+    const of = arr[0] && arr[0].of;
+    $('tbNote').textContent = (of ? `共 ${of} 桌參賽・` : '') + (cfg.tbMode === 'all' ? '計分：全桌平均航程' : `計分：每桌前 ${cfg.tbTop} 名平均航程`);
   }
 
   /* ───── 階段判斷 ───── */
   let phase = '';
   function setPhase(ph) {
     if (ph === phase) return; phase = ph; stage.dataset.phase = ph;
-    if (ph === 'ended') renderEnd();
+    if (ph === 'ended') { renderEnd(); renderTables(); const el = $('tbv'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
     if (ph === 'podium') {
       renderPodium(); const el = $('podium'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
       podStart = performance.now(); confettiAt = podStart + 7600;
@@ -401,16 +479,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
       ctx.fillStyle = 'rgba(212,169,76,.6)'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
       ctx.font = '20px "Noto Serif TC",serif'; ctx.fillStyle = 'rgba(243,230,196,.55)'; ctx.fillText(n, x, y + 40);
     });
-    const list = top.slice(0, 5).slice().reverse();
+    // 團體賽：前 5 桌（位置＝桌隊平均航程）；個人賽：前 5 名
+    const src = TEAM()
+      ? liveTb.slice(0, 5).map(x => ({ key: 'T' + x.tb, v: Math.min(100, x.sc) / 100, label: `第 ${x.tb} 桌` }))
+      : top.slice(0, 5).map(p => ({ key: p.key, v: GS.pct(p, cfg) / 100, label: p.n }));
+    const list = src.slice().reverse();
     list.forEach((p, ri) => {
       const i = list.length - 1 - ri;
-      const target = GS.pct(p, cfg) / 100;
-      const m = markers[p.key] || (markers[p.key] = { v: target });
-      m.v += (target - m.v) * 0.06;
+      const m = markers[p.key] || (markers[p.key] = { v: p.v });
+      m.v += (p.v - m.v) * 0.06;
       const x = x0 + (x1 - x0) * m.v;
       GS.drawShip(ctx, x, y + 6, i === 0 ? 0.2 : 0.15, { phase: t * 6 + i, t, lite: true, sail: i === 0 ? ['#d4a94c', '#fff2c4'] : undefined });
       ctx.font = `700 ${i === 0 ? 24 : 20}px "Noto Serif TC",serif`; ctx.fillStyle = i === 0 ? '#ffe27a' : '#f3e6c4';
-      ctx.fillText(`${i + 1}. ${p.n}`, x, y - 44 - i * 21);
+      ctx.fillText(`${i + 1}. ${p.label}`, x, y - 44 - i * 21);
     });
   }
 
@@ -436,17 +517,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--par
       if (e === 'cy') GS.drawBoulder(ctx, sx + 320, 120 + ((t * 600) % 520), 60, t * 4);
     }
     if (live) {
+      if (TEAM() && pn - liveAt > 2500) pullLive();
       drawTrack(t);
       const tag = $('tag');
       if (lead.key) {
-        tag.style.opacity = 1; tag.style.left = (sx + 20) + 'px'; tag.style.top = (sy - 470) + 'px';
-        $('tagName').textContent = lead.n; $('tagPct').textContent = lead.f ? '已抵達伊薩卡' : GS.pct(lead, cfg) + '%';
+        tag.style.opacity = 1; tag.style.left = (sx + 20) + 'px'; tag.style.top = (sy - 446) + 'px';
+        $('tagName').textContent = lead.n; $('tagTb').textContent = TEAM() ? GS.tbTxt(lead.tb) : ''; $('tagPct').textContent = lead.f ? '已抵達伊薩卡' : GS.pct(lead, cfg) + '%';
       } else tag.style.opacity = 0;
       // 最後倒數
       if (fin && fin.firstAt) {
         const left = Math.max(0, Math.ceil((GS.endAt(game, fin) - now) / 1000));
         const first = top.find(p => p.f === 1);
-        $('g1').innerHTML = `🏝 <b style="color:#ffd76e">${esc(first ? first.n : '')}</b> 第一個抵達伊薩卡！`;
+        $('g1').innerHTML = `🏝 ${tbTag(first)}<b style="color:#ffd76e">${esc(first ? first.n : '')}</b> 第一個抵達伊薩卡！`;
         $('g2').textContent = left; $('grace').classList.add('on');
       } else $('grace').classList.remove('on');
       // 播報

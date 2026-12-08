@@ -59,6 +59,25 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   box-shadow:0 4px 0 #6e4a14,0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6e4a14,0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
 .err{color:#ff9b8f;font-size:13px;min-height:18px;margin-top:8px}
+/* 桌號下拉（字級固定 ≥16px，避免 iOS 點選時自動放大；外觀自己畫，各家手機一致） */
+.selWrap{position:relative;width:100%;margin-bottom:14px}
+.selWrap::after{content:'';position:absolute;right:16px;top:50%;width:9px;height:9px;margin-top:-7px;pointer-events:none;
+  border-right:2px solid var(--gold2);border-bottom:2px solid var(--gold2);transform:rotate(45deg)}
+select{display:block;width:100%;height:52px;font:inherit;font-size:20px;font-weight:700;line-height:normal;padding:0 40px;border-radius:12px;
+  border:1px solid rgba(212,169,76,.45);background:rgba(255,243,196,.06);color:var(--gold3);outline:none;letter-spacing:.08em;
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;text-align:center;text-align-last:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.4)}
+select:invalid{color:rgba(243,230,196,.45);font-weight:500}
+select:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 0 0 3px rgba(212,169,76,.18)}
+select option{color:#1a1206;background:#fff;font-weight:500}
+input{height:52px}
+.tbChip:empty,.who em:empty{display:none}
+.tbChip{display:table;margin-left:auto;margin-right:auto;font-size:13px;font-weight:700;letter-spacing:.14em;color:#2a170a;padding:2px 12px 3px .14em;padding-left:calc(12px + .14em);
+  border-radius:20px;background:linear-gradient(180deg,#fbe7a6,#d4a94c);margin-bottom:6px}
+.relink{display:inline-block;margin-top:10px;font-size:13px;color:rgba(243,230,196,.6);text-decoration:underline;text-underline-offset:3px;background:none;border:none;font-family:inherit;cursor:pointer;padding:4px 8px}
+.who em{font-style:normal;flex:none;font-size:12px;color:#2a170a;background:linear-gradient(180deg,#fbe7a6,#d4a94c);border-radius:10px;padding:1px 7px}
+.who .nm{overflow:hidden;text-overflow:ellipsis}
+.result .tbRes{margin-top:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(212,169,76,.3);font-size:15px;line-height:1.5}
+.result .tbRes b{color:var(--gold2);font-size:20px;font-family:var(--cinzel);margin:0 2px}
 .banner{display:inline-block;font-size:20px;font-weight:900;color:var(--gold2);letter-spacing:.1em;padding:2px 14px 6px;margin-bottom:4px}
 .tips{display:grid;gap:8px;margin:12px 0 4px;text-align:left}
 .tips div{display:flex;gap:10px;align-items:center;font-size:14px;background:rgba(255,255,255,.04);border:1px solid rgba(212,169,76,.15);border-radius:10px;padding:8px 10px}
@@ -198,6 +217,31 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
 .conn{position:absolute;top:0;left:0;right:0;z-index:50;background:#a8322a;color:#fff;text-align:center;font-size:13px;
   padding:calc(4px + var(--safeT)) 4px 4px;display:none}
 .conn.on{display:block}
+
+/* ───── 矮螢幕／鍵盤彈出時：縮標題、縮獎牌，卡片不蓋住內容 ───── */
+@media (max-height:700px){
+  .titleBox{margin-top:calc(4vh + var(--safeT))}
+  .titleBox h1{font-size:40px}
+  .result .wreath{width:136px;height:136px;margin-bottom:2px}
+  .rankMedal{width:94px;height:94px}
+  .rankMedal b{font-size:38px}
+}
+@media (max-height:580px){
+  .titleBox .sub{display:none}
+  .titleBox h1{font-size:34px;margin:4px 0 0}
+  .card{bottom:calc(12px + var(--safeB));padding-bottom:14px}
+  .card .meander{margin-bottom:10px}
+  .tips{gap:5px;margin:8px 0 2px}
+  .tips div{padding:5px 10px}
+}
+@media (max-height:470px){            /* 輸入名字時鍵盤彈出 */
+  #sJoin .titleBox,#sDone .titleBox{display:none}
+}
+@media (max-width:340px){
+  .titleBox h1{font-size:36px}
+  input,select{font-size:18px}
+  .btn{font-size:18px;letter-spacing:.3em}
+}
 </style>
 </head>
 <body>
@@ -214,7 +258,8 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   </div>
   <div class="card">
     <div class="meander"></div>
-    <div class="lbl">勇士，報上你的名字</div>
+    <div class="lbl" id="joinLbl">勇士，選擇桌號並報上名字</div>
+    <div class="selWrap" id="tbWrap"><select id="tbIn" required><option value="" disabled selected>請選擇桌號</option></select></div>
     <input id="nameIn" maxlength="10" placeholder="輸入姓名" autocomplete="off" enterkeyhint="go">
     <button id="joinBtn" class="btn">登 船</button>
     <div id="joinErr" class="err"></div>
@@ -229,6 +274,7 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   </div>
   <div class="card">
     <div class="meander"></div>
+    <div class="tbChip" id="lobbyTb"></div>
     <div class="banner goldTxt"><span id="lobbyName"></span> 的戰船</div>
     <div class="tips">
       <div><b>🛡️</b>開賽後狂點盾牌划槳</div>
@@ -237,6 +283,7 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
     </div>
     <div class="waiting">等待諸神開啟航道<span class="dots"></span></div>
     <div class="count" id="lobbyCount"></div>
+    <button class="relink" id="relink" type="button">桌號或名字填錯了？重新登船</button>
   </div>
 </section>
 
@@ -244,7 +291,7 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
 <section id="sRace" class="screen">
   <header class="hud">
     <div class="hudTop">
-      <div class="who"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#b23b2c" stroke="#c9ccd2" stroke-width="2"/><circle cx="10" cy="10" r="3.2" fill="#e2b75a"/></svg><span id="myName"></span></div>
+      <div class="who"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#b23b2c" stroke="#c9ccd2" stroke-width="2"/><circle cx="10" cy="10" r="3.2" fill="#e2b75a"/></svg><em id="myTb"></em><span class="nm" id="myName"></span></div>
       <div class="pctBox"><b id="pct">0%</b><small>VOYAGE</small></div>
     </div>
     <div class="route" id="route">
@@ -288,11 +335,12 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   <div class="card result tn" id="result">
     <div class="meander"></div>
     <div class="wreath"><svg viewBox="0 0 120 120" class="laurel"></svg>
-      <div class="rankMedal"><b id="rRank">…</b><small>名</small></div>
+      <div class="rankMedal"><b id="rRank">…</b><small id="rUnit">名</small></div>
     </div>
     <div class="ofTotal" id="rTotal"></div>
     <div class="line" id="rLine"></div>
     <div class="flavor" id="rFlavor"></div>
+    <div class="tbRes" id="rTb"></div>
   </div>
 </section>
 
@@ -357,18 +405,31 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   const SLOT = new URLSearchParams(location.search).get('slot') || '';   // 本機測試時可用 ?slot=2 開第二位玩家
   const LS = {
     get: k => { try { return localStorage.getItem(k + SLOT); } catch (e) { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k + SLOT, v); } catch (e) { } }
+    set: (k, v) => { try { localStorage.setItem(k + SLOT, v); } catch (e) { } },
+    del: k => { try { localStorage.removeItem(k + SLOT); } catch (e) { } }
   };
+  const LOGIN_KEYS = ['gs_name', 'gs_tb', 'gs_joined', 'gs_round'];
+  /* 網址加 ?reset ＝ 清掉這支手機存的桌號、名字與登船紀錄（給工作人員測試機用） */
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.has('reset')) {
+      LOGIN_KEYS.forEach(LS.del);
+      q.delete('reset');
+      const qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+  }
   const db = await GS.ready();
   const P = s => GS.ROOT + '/' + s;
 
   let pid = LS.get('gs_pid'); if (!pid) { pid = GS.uid(); LS.set('gs_pid', pid); }
   let name = LS.get('gs_name') || '';
+  let tb = parseInt(LS.get('gs_tb'), 10) || 0;
   let game = {}, cfg = GS.cfgOf(null), round = 0, fin = null;
   let st = { d: 0, f: 0 };
   let ended = false, finishing = false, raceInit = 0;
-  let leader = null, myRank = 0, total = 0;
-  let unsub = { fin: null, rank: null, total: null, count: null, leader: null };
+  let leader = null, myRank = 0, total = 0, myTb = null;
+  let unsub = { fin: null, rank: null, total: null, count: null, leader: null, tb: null };
 
   /* ───── 畫面切換 ───── */
   let cur = '';
@@ -380,20 +441,65 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
 
   /* ───── 登船 ───── */
   $('nameIn').value = name;
+  /* 桌號下拉：依後台設定的總桌數產生選項 */
+  let tbBuilt = 0;
+  function buildTbOptions() {
+    const n = Math.max(1, Math.min(300, parseInt(cfg.tables, 10) || 60));
+    if (n === tbBuilt) return; tbBuilt = n;
+    const sel = $('tbIn'), keep = sel.value || (tb ? String(tb) : '');
+    let h = '<option value="" disabled>請選擇桌號</option>';
+    for (let i = 1; i <= n; i++) h += `<option value="${i}">第 ${i} 桌</option>`;
+    sel.innerHTML = h;
+    sel.value = keep && +keep <= n ? keep : '';
+    if (!sel.value) sel.selectedIndex = 0;
+  }
+  const TEAM = () => GS.isTeam(cfg);
+  function applyMode() {
+    const team = TEAM();
+    $('tbWrap').hidden = !team;
+    $('joinLbl').textContent = team ? '勇士，選擇桌號並報上名字' : '勇士，報上你的名字';
+    $('relink').textContent = team ? '桌號或名字填錯了？重新登船' : '名字填錯了？重新登船';
+  }
   function doJoin() {
+    const t = parseInt($('tbIn').value, 10);
     const n = GS.cleanName($('nameIn').value);
+    if (TEAM() && !(t > 0)) { $('joinErr').textContent = '請選擇桌號'; return; }
     if (!n) { $('joinErr').textContent = '請輸入名字'; return; }
-    name = n; LS.set('gs_name', name);
+    $('joinErr').textContent = '';
+    name = n; if (t > 0) { tb = t; LS.set('gs_tb', tb); } LS.set('gs_name', name);
     $('nameIn').blur();
+    lastKey = '';
     ensureJoined(); route();
   }
   $('joinBtn').addEventListener('click', doJoin);
   $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+  $('tbIn').addEventListener('change', () => { $('joinErr').textContent = ''; });
+  /* 等待畫面：填錯可回登船頁修改（只在等待開賽時出現） */
+  $('relink').addEventListener('click', () => {
+    $('nameIn').value = name; $('tbIn').value = tb ? String(tb) : '';
+    name = ''; show('sJoin');
+  });
+
+  /* 後台按「全部重置」→ epoch 改變 → 每支手機清掉登入資料回到登船頁 */
+  function checkEpoch() {
+    const ep = game.epoch ? String(game.epoch) : '';
+    if (!ep) return;
+    const mine = LS.get('gs_epoch');
+    if (mine === ep) return;
+    LS.set('gs_epoch', ep);
+    if (mine !== null || name || tb) {
+      LOGIN_KEYS.forEach(LS.del);
+      name = ''; tb = 0; st = { d: 0, f: 0 }; lastKey = '';
+      $('nameIn').value = ''; $('tbIn').value = ''; if (!$('tbIn').value) $('tbIn').selectedIndex = 0;
+    }
+  }
 
   /* ───── 資料庫監聽 ───── */
   db.onConnected(ok => $('conn').classList.toggle('on', !ok));
   db.on(P('game'), g => {
     game = g || {}; cfg = GS.cfgOf(game);
+    buildTbOptions(); applyMode();
+    checkEpoch();
     const r = game.round || 1;
     if (r !== round) { round = r; newRound(); }
     route();
@@ -402,12 +508,13 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   function resub(k, fn) { if (unsub[k]) unsub[k](); unsub[k] = fn ? fn() : null; }
 
   async function newRound() {
-    ended = false; finishing = false; raceInit = 0; evt = null; stunUntil = 0; myRank = 0; total = 0; leader = null; lastKey = '';
+    ended = false; finishing = false; raceInit = 0; evt = null; stunUntil = 0; myRank = 0; total = 0; myTb = null; leader = null; lastKey = '';
     evHide(); padState(); $('arrive').classList.remove('on');
     const r = round;
     resub('fin', () => db.on(P('finish/' + r), v => { fin = v; }));
     resub('rank', () => db.on(P('results/' + r + '/ranks/' + pid), v => { myRank = v || 0; renderDone(); }));
     resub('total', () => db.on(P('results/' + r + '/total'), v => { total = v || 0; renderDone(); }));
+    subTb();
     resub('count', () => db.on(P('counts/' + r), v => { $('lobbyCount').innerHTML = v ? `已有 <b>${v}</b> 艘戰船登船` : ''; }));
     resub('leader', null);
     if (+LS.get('gs_round') === r) {             // 同一局重新整理 → 還原進度
@@ -425,9 +532,18 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
     route();
   }
 
+  /* 自己這桌的桌隊名次（結算後才有） */
+  let subTbKey = '';
+  function subTb() {
+    const k = round + '|' + tb;
+    if (k === subTbKey) return; subTbKey = k; myTb = null;
+    resub('tb', tb ? () => db.on(P('results/' + round + '/tables/t' + tb), v => { myTb = v || null; renderDone(); }) : null);
+  }
+
   let joining = false;
   async function ensureJoined() {
-    if (!name || joining || !round) return;
+    subTb();
+    if (!name || (TEAM() && !tb) || joining || !round) return;
     if (+LS.get('gs_joined') === round) { send(true); return; }
     joining = true;
     try {
@@ -441,10 +557,10 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
   /* ───── 寫入進度（每 1.5 秒一次，有變化才寫） ───── */
   let lastKey = '', sending = false, restoring = false;
   async function send(force) {
-    if (!name || !round || restoring) return;
+    if (!name || (TEAM() && !tb) || !round || restoring) return;
     const d = Math.floor(st.d);
-    const pl = { n: name, d, s: GS.score(d, st.f), e: evt ? evt.type : '', f: st.f || 0, t: Math.round(db.now()) };
-    const key = pl.d + '|' + pl.f + '|' + pl.e + '|' + name;
+    const pl = { n: name, tb: TEAM() ? tb : 0, d, s: GS.score(d, st.f), e: evt ? evt.type : '', f: st.f || 0, t: Math.round(db.now()) };
+    const key = pl.d + '|' + pl.f + '|' + pl.e + '|' + name + '|' + tb;
     if (!force && key === lastKey) return;
     if (sending && !force) return;
     sending = true;
@@ -456,8 +572,9 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
 
   /* ───── 流程判斷 ───── */
   function route() {
-    if (!name) { show('sJoin'); return; }
+    if (!name || (TEAM() && !tb)) { show('sJoin'); return; }
     $('lobbyName').textContent = name; $('myName').textContent = name;
+    $('lobbyTb').textContent = TEAM() ? GS.tbTxt(tb) : ''; $('myTb').textContent = TEAM() ? GS.tbShort(tb) : '';
     const s = game.status || 'lobby';
     if (s === 'lobby') { show('sLobby'); return; }
     if (s === 'racing') {
@@ -644,19 +761,28 @@ input:focus{border-color:var(--gold2);box-shadow:inset 0 2px 8px rgba(0,0,0,.4),
     if (!leader) { el.innerHTML = ''; return; }
     const sp = document.createElement('span');
     if (leader.key === pid) { sp.className = 'me'; sp.textContent = '👑 你正在領航！'; }
-    else sp.textContent = `👑 領航　${leader.n}　${GS.pct(leader, cfg)}%`;
+    else sp.textContent = `👑 領航　${TEAM() && leader.tb ? GS.tbShort(leader.tb) + ' ' : ''}${leader.n}　${GS.pct(leader, cfg)}%`;
     el.replaceChildren(sp);
   }
   function renderDone() {
     if (!ended && game.status !== 'ended') return;
+    const team = TEAM() && tb;
     const p = st.f ? 100 : Math.min(99, Math.floor(st.d / cfg.target * 100));
-    $('result').className = 'card result ' + (myRank === 1 ? 't1' : myRank === 2 ? 't2' : myRank === 3 ? 't3' : 'tn');
-    $('rRank').textContent = myRank || '…';
-    $('rTotal').textContent = myRank && total ? `共 ${total} 艘戰船` : (myRank ? '' : '計算名次中…');
+    const R = team ? (myTb && myTb.r) || 0 : myRank;          // 大獎牌：團體賽看桌隊名次，個人賽看個人名次
+    $('result').className = 'card result ' + (R === 1 ? 't1' : R === 2 ? 't2' : R === 3 ? 't3' : 'tn');
+    $('rRank').textContent = R || '…';
+    $('rUnit').textContent = team ? '桌隊名次' : '名';
+    if (team) $('rTotal').innerHTML = R ? `${GS.tbTxt(tb)}・共 ${myTb.of} 桌` : '計算桌隊名次中…';
+    else $('rTotal').textContent = myRank && total ? `共 ${total} 艘戰船` : (myRank ? '' : '計算名次中…');
     $('rLine').textContent = st.f ? `第 ${st.f} 位抵達伊薩卡` : (st.d > 0 ? `完成了 ${p}% 的航程` : '本局已結束');
-    $('rFlavor').innerHTML = myRank && myRank <= 3 ? '眾神為你加冕！<br>請留意台上的頒獎'
+    $('rFlavor').innerHTML = R && R <= 3 ? (team ? '你的艦隊名列前茅！<br>請留意台上的頒獎' : '眾神為你加冕！<br>請留意台上的頒獎')
       : st.f ? '你平安回到了故鄉伊薩卡'
       : st.d > 0 ? '奧德修斯也花了十年才回家<br>下次再戰！' : '請等待下一局開航';
+    const tr = $('rTb');
+    tr.hidden = !team;
+    if (team) tr.innerHTML = myRank
+      ? `<span style="display:inline-block;white-space:nowrap">個人第<b>${myRank}</b>名</span><span style="opacity:.7;display:inline-block;white-space:nowrap">／共 ${total} 艘戰船</span>`
+      : '個人名次計算中<span class="dots"></span>';
   }
 
   /* ───── 畫面繪製 ───── */

@@ -38,7 +38,11 @@
     grace: 30,        // 第一名抵達後，倒數幾秒結束
     maxTime: 180,     // 最長比賽秒數（保險用）
     freq: 'mid',      // 突發事件頻率 low / mid / high
-    ev: { wp: true, sr: true, cy: true, ae: true }
+    ev: { wp: true, sr: true, cy: true, ae: true },
+    mode: 'team',     // 賽制：team＝團體賽（分桌登入、桌隊排名）／solo＝個人賽（只填名字、個人排名）
+    tables: 60,       // 總桌數（玩家下拉選單 1～N 桌）
+    tbMode: 'top',    // 比桌計分：top＝每桌前 N 名平均（不足 N 人缺的以 0 計）／all＝全桌平均
+    tbTop: 5          // 比桌取前幾名
   };
 
   const EVENTS = {
@@ -232,6 +236,30 @@
       return e;
     },
     pct(p, cfg) { if (!p) return 0; if (p.f) return 100; return Math.max(0, Math.min(99, Math.floor((p.d || 0) / cfg.target * 100))); },
+    isTeam(cfg) { return !!cfg && cfg.mode !== 'solo'; },
+    /* 桌號文字 */
+    tbTxt(tb) { tb = parseInt(tb, 10); return tb > 0 ? `第 ${tb} 桌` : ''; },
+    tbShort(tb) { tb = parseInt(tb, 10); return tb > 0 ? tb + '桌' : ''; },
+    /* 比桌結算：傳入全部玩家 {pid:{tb,d,f}}，回傳依名次排好的桌隊陣列 [{tb, sc, n, fin, r}] */
+    tableRank(all, cfg) {
+      const g = {};
+      Object.values(all || {}).forEach(p => {
+        const tb = p && parseInt(p.tb, 10); if (!(tb > 0)) return;
+        const v = p.f ? 100 : Math.max(0, Math.min(99.9, (p.d || 0) / cfg.target * 100));
+        (g[tb] = g[tb] || { tb, vals: [], fin: 0 }).vals.push(v);
+        if (p.f) g[tb].fin++;
+      });
+      const topN = Math.max(1, parseInt(cfg.tbTop, 10) || 5);
+      const arr = Object.values(g).map(x => {
+        x.vals.sort((a, b) => b - a);
+        const sum = cfg.tbMode === 'all' ? x.vals.reduce((s, v) => s + v, 0) : x.vals.slice(0, topN).reduce((s, v) => s + v, 0);
+        const div = cfg.tbMode === 'all' ? x.vals.length : topN;
+        return { tb: x.tb, sc: Math.round(sum / div * 10) / 10, n: x.vals.length, fin: x.fin };
+      });
+      arr.sort((a, b) => b.sc - a.sc || b.fin - a.fin || b.n - a.n || a.tb - b.tb);
+      arr.forEach((x, i) => x.r = i + 1);
+      return arr;
+    },
 
     /* ═════════════════════ 繪圖 ═════════════════════ */
 

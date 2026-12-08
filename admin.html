@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>諸神之海｜後台</title>
+<style>
+:root{--bg:#0b1030;--card:#121a45;--line:#2a356e;--gold:#d4a94c;--gold2:#f3d58a;--txt:#eef0fa;--mut:#9aa3c7;--red:#e05545;--green:#4fbf72}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;font-size:15px;min-height:100vh}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+#login h1{color:var(--gold2);letter-spacing:.2em;margin-bottom:20px}
+input,select{font:inherit;background:#0b1030;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:11px 16px;font-weight:700;color:#1a1206;background:var(--gold);letter-spacing:.05em}
+button:disabled{opacity:.3;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.red{background:var(--red);color:#fff}
+button.green{background:var(--green);color:#fff}
+#login button{width:100%;margin-top:10px}
+.err{color:var(--red);min-height:20px;margin-top:8px}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:20px;color:var(--gold2);letter-spacing:.15em}
+.pill{font-size:12px;padding:3px 10px;border-radius:20px;background:#2a356e}
+.pill.local{background:#a8322a}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block}
+.dot.off{background:var(--red)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:16px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:15px;color:var(--gold);letter-spacing:.12em;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#0b1030;border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--gold2)}
+.stat span{font-size:12px;color:var(--mut)}
+.stat.wide{grid-column:span 3;font-size:18px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns button{padding:16px 10px;font-size:17px}
+.hint{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.6}
+.form{display:grid;grid-template-columns:1fr 170px;gap:10px 12px;align-items:center}
+.form label{color:var(--mut)}
+.evs{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evs label{display:flex;gap:8px;align-items:center;background:#0b1030;padding:8px 10px;border-radius:8px;color:var(--txt)}
+.evs input{width:auto}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--mut);font-weight:400}
+td.r{text-align:right}
+.links a{display:block;color:var(--gold2);margin:6px 0;word-break:break-all}
+.row{display:flex;gap:10px;align-items:center}
+.row input{width:90px}
+.btns .wide{grid-column:span 2}
+.danger{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.danger button{width:100%}
+.sub{grid-column:span 2;color:var(--gold2);font-size:13px;letter-spacing:.1em;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>諸神之海 後台</h1>
+  <input id="pw" type="password" placeholder="管理密碼">
+  <button id="loginBtn">進入</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>諸神之海 後台</h1>
+    <span class="pill" id="modeTag"></span>
+    <span><span class="dot" id="conn"></span> 連線</span>
+  </header>
+  <main>
+    <section class="card">
+      <h2>目前狀態</h2>
+      <div class="stats">
+        <div class="stat wide"><span>第 <b style="display:inline;font-size:22px" id="sRound">-</b> 局</span>　<b style="display:inline;font-size:22px" id="sStatus">-</b></div>
+        <div class="stat"><b id="sJoined">0</b><span>已登船</span></div>
+        <div class="stat"><b id="sFin">0</b><span>已抵達</span></div>
+        <div class="stat"><b id="sLeft">-</b><span>剩餘秒數</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>比賽控制</h2>
+      <div class="btns">
+        <button id="bStart" class="green">▶ 開始比賽</button>
+        <button id="bForce" class="red">■ 強制結束</button>
+        <button id="bPodium">🏆 揭曉頒獎台</button>
+        <button id="bNew" class="ghost">↻ 開新一局（保留登入）</button>
+      </div>
+      <div class="hint">
+        開始比賽：倒數 3 秒後開航，所有手機與投影同步。<br>
+        第一名抵達後自動倒數，時間到自動結束並計算名次（後台需保持開啟）。<br>
+        結束畫面與頒獎台依「賽制」切換：個人賽＝個人前 10 名／前 3 名；團體賽＝前 10 桌／前 3 桌。頒獎台再按一次可收起。<br>
+        開新一局：清空本局成績，玩家手機自動回到等待畫面，<b>桌號與名字保留、會自動重新登船</b>（正式活動連玩多局用）。
+      </div>
+      <div class="danger">
+        <button id="bReset" class="red">⚠ 全部重置（登出所有手機）</button>
+        <div class="hint">清空所有玩家與成績，並讓每支手機清掉桌號、名字，回到登船頁重新填寫。<br>彩排／測試完、正式開放掃碼前按這個。單支測試機也可以在玩家網址後加 <b>?reset</b> 清除。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>遊戲設定（等待開賽時才能修改）</h2>
+      <div class="form">
+        <label>抵達終點需要的點擊數</label><input id="cTarget" type="number" min="50" max="2000" step="10">
+        <label>第一名抵達後倒數（秒）</label><input id="cGrace" type="number" min="5" max="120">
+        <label>最長比賽時間（秒）</label><input id="cMax" type="number" min="30" max="600">
+        <label>突發事件頻率</label>
+        <select id="cFreq"><option value="low">低（每 9–13 秒）</option><option value="mid">中（每 6–10 秒）</option><option value="high">高（每 4–7 秒）</option></select>
+        <div class="evs">
+          <label><input type="checkbox" id="eWp"> 🌀 漩渦（狂點掙脫）</label>
+          <label><input type="checkbox" id="eSr"> 🎶 賽蓮之歌（不能划）</label>
+          <label><input type="checkbox" id="eCy"> ☄️ 巨石（左右閃避）</label>
+          <label><input type="checkbox" id="eAe"> 🌬️ 風神之袋（雙倍）</label>
+        </div>
+        <div class="sub">賽制 / 分桌</div>
+        <label>賽制（登入方式與排名一起切換）</label>
+        <select id="cMode"><option value="team">團體賽（比桌）</option><option value="solo">個人賽</option></select>
+        <label>總桌數（玩家下拉 1～N 桌）</label><input id="cTables" type="number" min="1" max="300">
+        <label>比桌計分方式</label>
+        <select id="cTbMode"><option value="top">每桌前 N 名平均</option><option value="all">全桌平均</option></select>
+        <label>前 N 名（N）</label><input id="cTbTop" type="number" min="1" max="20">
+      </div>
+      <button id="bSave" style="margin-top:12px;width:100%">儲存設定</button>
+      <div class="hint" id="cfgHint">一般人每秒約點 6–9 下；300 下約 35–45 秒抵達（含事件）。</div>
+      <div class="hint">切換賽制只能在等待開賽時；個人賽改團體賽後，已登船的手機會自動跳回登船頁補選桌號。<br>比桌：每人分數＝航程 %（抵達＝100）。「前 N 名平均」人數不足 N 的桌，缺的以 0 計，避免人少的桌佔便宜；「全桌平均」登船但沒划的人也算進去。同分依抵達人數多者優先。</div>
+    </section>
+
+    <section class="card">
+      <h2>即時排名（前 20）</h2>
+      <table><thead><tr><th>#</th><th>桌</th><th>名字</th><th class="r">進度</th><th>狀態</th></tr></thead><tbody id="rank"></tbody></table>
+    </section>
+
+    <section class="card" id="tbCard">
+      <h2 id="tbTitle">桌隊排名</h2>
+      <table><thead><tr><th>#</th><th>桌號</th><th class="r">分數</th><th class="r">人數</th><th class="r">抵達</th></tr></thead><tbody id="tbRank"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>測試船隊</h2>
+      <div class="row"><input id="botN" type="number" value="20" min="1" max="200"> 艘
+        <button id="bBot" class="ghost">加入測試船</button><button id="bBotStop" class="ghost" disabled>停止</button></div>
+      <button id="bBotClear" class="ghost" style="width:100%;margin-top:10px">🧹 只清除測試船（保留真人）</button>
+      <div class="hint" id="botMsg" style="color:#f3d58a"></div>
+      <div class="hint">測試船名字前綴「測試_」，隨機分在前 10 桌，由這個後台分頁模擬划船（會隨機停頓模擬事件）。<br>「只清除測試船」限等待開賽時使用；開新一局、全部重置也會一併清掉。</div>
+    </section>
+
+    <section class="card links">
+      <h2>頁面連結</h2>
+      <a id="lPlayer" target="_blank"></a>
+      <a id="lTv" target="_blank"></a>
+      <div class="hint" id="localHint"></div>
+    </section>
+  </main>
+</div>
+
+<script src="core.js"></script>
+<script>
+(async function () {
+  /* ⚠ 密碼要跟 database.rules.json 裡的密碼一致 */
+  const ADMIN_PW = 'kuya2026';
+
+  const $ = id => document.getElementById(id);
+  function login() {
+    if ($('pw').value !== ADMIN_PW) { $('loginErr').textContent = '密碼錯誤'; return; }
+    try { sessionStorage.setItem('gs_admin', '1'); } catch (e) { }
+    start();
+  }
+  $('loginBtn').onclick = login;
+  $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  let started = false;   // 必須在 start() 被呼叫前宣告，否則已登入時重新整理後台會卡在登入頁
+  let ok = false; try { ok = sessionStorage.getItem('gs_admin') === '1'; } catch (e) { }
+  if (ok) start();
+
+  async function start() {
+    if (started) return; started = true;
+    $('login').hidden = true; $('app').hidden = false;
+    const db = await GS.ready();
+    const P = s => GS.ROOT + '/' + s;
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    $('modeTag').textContent = GS.LOCAL_MODE ? '本機測試模式' : 'Firebase 正式模式';
+    $('modeTag').classList.toggle('local', GS.LOCAL_MODE);
+    const base = location.href.replace(/[^/]*$/, '');
+    $('lPlayer').href = base + 'index.html?openExternalBrowser=1'; $('lPlayer').textContent = '📱 玩家端（QR 用，LINE 會跳外部瀏覽器）：' + base + 'index.html?openExternalBrowser=1';
+    $('lTv').href = base + 'tv.html'; $('lTv').textContent = '🖥 投影端：' + base + 'tv.html';
+    if (GS.LOCAL_MODE) $('localHint').innerHTML = '本機測試：同一個瀏覽器開多個分頁就會互通。<br>想開第二位玩家：在玩家網址後加 <b>?slot=2</b>';
+
+    /* 管理寫入：開鎖 → 寫入 → 立刻上鎖（安全規則靠這把鎖擋刪除） */
+    async function aw(fn) {
+      await db.set(P('lock'), { open: true, pw: ADMIN_PW });
+      try { await fn(); } finally { await db.set(P('lock'), { open: false, pw: ADMIN_PW }); }
+    }
+
+    let game = null, cfg = GS.cfgOf(null), round = 1, fin = null, joined = 0, top = [], tbRes = null;
+    const subs = {};
+    function resub(k, fn) { if (subs[k]) subs[k](); subs[k] = fn(); }
+    const FORM_IDS = ['cTarget', 'cGrace', 'cMax', 'cFreq', 'eWp', 'eSr', 'eCy', 'eAe', 'cMode', 'cTables', 'cTbMode', 'cTbTop'];
+    const TEAM = () => GS.isTeam(cfg);
+
+    db.onConnected(c => $('conn').classList.toggle('off', !c));
+    let inited = false;
+    db.on(P('game'), g => {
+      if (!g && !inited) { inited = true; aw(() => db.set(P('game'), { round: 1, status: 'lobby', cfg: GS.DEFAULT_CFG })); return; }
+      inited = true;
+      game = g || {}; cfg = GS.cfgOf(game);
+      const r = game.round || 1;
+      if (r !== round || !subs.fin) {
+        round = r; computing = false;
+        resub('fin', () => db.on(P('finish/' + r), v => { fin = v; }));
+        resub('cnt', () => db.on(P('counts/' + r), v => { joined = v || 0; }));
+        resub('tbr', () => db.on(P('results/' + r + '/tables'), v => { tbRes = v; renderTb(); }));
+      }
+      if (!formDirty) fillForm();
+      render();
+    });
+    db.onTop(P('players'), 's', 20, a => { top = a; renderRank(); });
+
+    /* ───── 狀態顯示 ───── */
+    function phaseOf(now) {
+      if (!game) return '';
+      const s = game.status || 'lobby';
+      if (s === 'lobby') return 'lobby';
+      if (s === 'ended') return 'ended';
+      if (now < (game.startAt || 0)) return 'countdown';
+      if (now >= GS.endAt(game, fin)) return 'closing';
+      return fin && fin.firstAt ? 'grace' : 'racing';
+    }
+    const LABEL = { lobby: '等待開賽', countdown: '倒數中', racing: '比賽中', grace: '最後倒數', closing: '計算名次中', ended: '已結束' };
+    function render() {
+      const now = db.now(), ph = phaseOf(now);
+      $('sRound').textContent = round;
+      $('sStatus').textContent = (TEAM() ? '【團體賽】' : '【個人賽】') + (LABEL[ph] || '-') + (game && game.podium ? '（頒獎台）' : '');
+      $('sJoined').textContent = joined;
+      $('sFin').textContent = fin && fin.count || 0;
+      const e = GS.endAt(game, fin);
+      $('sLeft').textContent = (ph === 'racing' || ph === 'grace' || ph === 'countdown') && isFinite(e) ? Math.max(0, Math.ceil((e - now) / 1000)) : '-';
+      $('bStart').disabled = ph !== 'lobby';
+      $('bForce').disabled = !(ph === 'racing' || ph === 'grace' || ph === 'countdown');
+      $('bPodium').disabled = ph !== 'ended';
+      $('bPodium').textContent = game && game.podium ? '🏆 收起頒獎台' : (TEAM() ? '🏆 揭曉艦隊頒獎台' : '🏆 揭曉頒獎台');
+      $('tbCard').hidden = !TEAM();
+      if (TEAM() && (ph === 'racing' || ph === 'grace') && db.now() - liveAt > 3000) liveTables();
+      $('bBotClear').disabled = ph !== 'lobby';
+      const lock = ph !== 'lobby';
+      FORM_IDS.concat('bSave').forEach(id => $(id).disabled = lock);
+    }
+    function renderRank() {
+      $('rank').innerHTML = top.map((p, i) => {
+        const st = p.f ? `🏝 第 ${p.f} 位抵達` : (p.e && GS.EVENTS[p.e] ? GS.EVENTS[p.e].icon + ' ' + GS.EVENTS[p.e].name : '');
+        return `<tr><td>${i + 1}</td><td>${TEAM() ? esc(p.tb || '-') : '-'}</td><td>${esc(p.n)}</td><td class="r">${GS.pct(p, cfg)}%</td><td>${st}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:#9aa3c7">尚無玩家</td></tr>';
+    }
+    /* 團體賽比賽中：每 3 秒讀一次全部玩家，算即時桌隊排名（只在後台顯示） */
+    let liveAt = 0, liveTb = null;
+    async function liveTables() {
+      liveAt = db.now();
+      try { const all = await db.get(P('players')) || {}; liveTb = GS.tableRank(all, cfg); renderTb(); } catch (e) { console.error(e); }
+    }
+    function renderTb() {
+      const ended = game && game.status === 'ended';
+      $('tbTitle').textContent = ended ? '桌隊排名（最終結算）' : '桌隊排名（比賽中即時）';
+      const arr = ended ? Object.values(tbRes || {}).filter(x => x && x.r).sort((a, b) => a.r - b.r) : (liveTb || []);
+      $('tbRank').innerHTML = arr.map(x => `<tr><td>${x.r}</td><td>第 ${x.tb} 桌</td><td class="r">${x.sc}</td><td class="r">${x.n}</td><td class="r">${x.fin}</td></tr>`).join('')
+        || '<tr><td colspan="5" style="color:#9aa3c7">開賽後顯示</td></tr>';
+    }
+    renderTb();
+
+    /* ───── 設定 ───── */
+    let formDirty = false;
+    FORM_IDS.forEach(id => $(id).addEventListener('input', () => formDirty = true));
+    function fillForm() {
+      $('cTarget').value = cfg.target; $('cGrace').value = cfg.grace; $('cMax').value = cfg.maxTime; $('cFreq').value = cfg.freq;
+      $('eWp').checked = cfg.ev.wp; $('eSr').checked = cfg.ev.sr; $('eCy').checked = cfg.ev.cy; $('eAe').checked = cfg.ev.ae;
+      $('cMode').value = TEAM() ? 'team' : 'solo'; $('cTables').value = cfg.tables; $('cTbMode').value = cfg.tbMode; $('cTbTop').value = cfg.tbTop;
+    }
+    function readForm() {
+      const clamp = (v, a, b, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
+      return {
+        target: clamp($('cTarget').value, 50, 2000, 300), grace: clamp($('cGrace').value, 5, 120, 30),
+        maxTime: clamp($('cMax').value, 30, 600, 180), freq: $('cFreq').value,
+        ev: { wp: $('eWp').checked, sr: $('eSr').checked, cy: $('eCy').checked, ae: $('eAe').checked },
+        mode: $('cMode').value === 'solo' ? 'solo' : 'team', tables: clamp($('cTables').value, 1, 300, 60), tbMode: $('cTbMode').value === 'all' ? 'all' : 'top',
+        tbTop: clamp($('cTbTop').value, 1, 20, 5)
+      };
+    }
+    async function saveCfg() {
+      const c = readForm(); await aw(() => db.update(P('game'), { cfg: c })); formDirty = false;
+    }
+    $('bSave').onclick = async () => { await saveCfg(); $('cfgHint').textContent = '✅ 設定已儲存'; setTimeout(() => $('cfgHint').textContent = '一般人每秒約點 6–9 下；300 下約 35–45 秒抵達（含事件）。', 2000); };
+
+    /* ───── 控制按鈕 ───── */
+    $('bStart').onclick = async () => {
+      if (formDirty) await saveCfg();
+      await aw(() => db.update(P('game'), { status: 'racing', startAt: Math.round(db.now() + 3800), forceEndAt: null, podium: false }));
+    };
+    $('bForce').onclick = async () => {
+      if (!confirm('確定要立刻結束比賽？')) return;
+      await aw(() => db.update(P('game'), { forceEndAt: Math.round(db.now()) }));
+    };
+    $('bPodium').onclick = () => aw(() => db.update(P('game'), { podium: !(game && game.podium) }));
+    const CLEAR = () => ({
+      players: null, finish: null, counts: null, results: null,
+      'game/round': round + 1, 'game/status': 'lobby', 'game/startAt': null, 'game/forceEndAt': null, 'game/podium': false
+    });
+    $('bNew').onclick = async () => {
+      if (!confirm('確定開新一局？本局成績會清空，玩家手機會自動回到等待畫面（桌號、名字保留，自動重新登船）')) return;
+      stopBots();
+      await aw(() => db.update(GS.ROOT, CLEAR()));
+    };
+    $('bReset').onclick = async () => {
+      if (!confirm('確定全部重置？\n所有玩家與成績會清空，每支手機會被登出、回到登船頁重新選桌號與輸入名字。')) return;
+      stopBots();
+      await aw(() => db.update(GS.ROOT, Object.assign(CLEAR(), { 'game/epoch': Math.round(db.now()) })));
+    };
+
+    /* ───── 時間到：結算名次 ───── */
+    let computing = false;
+    async function settle() {
+      if (computing) return; computing = true;
+      const r = round;
+      try {
+        const all = await db.get(P('players')) || {};
+        const arr = Object.entries(all).filter(([, v]) => v && typeof v.s === 'number').map(([k, v]) => ({ k, s: v.s }));
+        arr.sort((a, b) => b.s - a.s);
+        const ranks = {}; arr.forEach((x, i) => ranks[x.k] = i + 1);
+        const tArr = TEAM() ? GS.tableRank(all, cfg) : [], tables = {};
+        tArr.forEach(x => tables['t' + x.tb] = { tb: x.tb, r: x.r, sc: x.sc, n: x.n, fin: x.fin, of: tArr.length });
+        await aw(() => db.update(GS.ROOT, {
+          ['results/' + r + '/ranks']: ranks, ['results/' + r + '/total']: arr.length,
+          ['results/' + r + '/tables']: tArr.length ? tables : null, 'game/status': 'ended'
+        }));
+      } catch (e) { console.error(e); computing = false; }
+    }
+    setInterval(() => {
+      render();
+      if (game && game.status === 'racing' && db.now() >= GS.endAt(game, fin) + 2500) settle();
+    }, 400);
+
+    /* ───── 測試船隊 ───── */
+    let bots = [], botTimer = null;
+    $('bBot').onclick = async () => {
+      const n = Math.max(1, Math.min(200, parseInt($('botN').value, 10) || 20));
+      const startI = bots.length, add = {};
+      for (let i = 0; i < n; i++) {
+        const k = 'bot_' + round + '_' + (startI + i);
+        const tb = TEAM() ? 1 + Math.floor(Math.random() * Math.min(10, cfg.tables || 10)) : 0;
+        const b = { k, tb, n: '測試_' + (startI + i + 1), d: 0, f: 0, spd: 5 + Math.random() * 4.5, pause: 0, e: '' };
+        bots.push(b); add[k] = { n: b.n, tb, d: 0, s: 0, e: '', f: 0, t: Math.round(db.now()) };
+      }
+      await db.update(P('players'), add);
+      await db.txn(P('counts/' + round), c => (c || 0) + n);
+      $('bBotStop').disabled = false;
+      if (!botTimer) botTimer = setInterval(botTick, 1500);
+    };
+    $('bBotStop').onclick = stopBots;
+    function botMsg(t) { $('botMsg').textContent = t; clearTimeout(botMsg.tm); botMsg.tm = setTimeout(() => $('botMsg').textContent = '', 4000); }
+    $('bBotClear').onclick = async () => {
+      if (!game || (game.status || 'lobby') !== 'lobby') return;
+      stopBots();
+      const all = await db.get(P('players')) || {};
+      const del = {}; let n = 0;
+      Object.keys(all).forEach(k => { if (k.startsWith('bot_')) { del['players/' + k] = null; n++; } });
+      if (!n) { botMsg('目前沒有測試船'); return; }
+      await aw(() => db.update(GS.ROOT, del));
+      await db.txn(P('counts/' + round), c => Math.max(0, (c || 0) - n));
+      botMsg(`✅ 已清除 ${n} 艘測試船`);
+    };
+    function stopBots() { clearInterval(botTimer); botTimer = null; bots = []; $('bBotStop').disabled = true; }
+    async function botTick() {
+      if (!game || game.status !== 'racing') return;
+      const now = db.now();
+      if (now < (game.startAt || 0) || now >= GS.endAt(game, fin)) return;
+      const up = {};
+      for (const b of bots) {
+        if (b.f) continue;
+        if (b.pause > now) { /* 事件中 */ }
+        else if (Math.random() < 0.13) { b.pause = now + 1500 + Math.random() * 1800; b.e = ['wp', 'sr', 'cy', 'ae'][Math.floor(Math.random() * 4)]; }
+        else { b.e = ''; b.d = Math.min(cfg.target, b.d + b.spd * 1.5 * (0.8 + Math.random() * 0.4)); }
+        if (b.d >= cfg.target && !b.f) {
+          const r = await db.txn(P('finish/' + round), c => { c = c || {}; c.count = (c.count || 0) + 1; if (!c.firstAt) c.firstAt = Math.round(db.now()); return c; });
+          if (r.committed && r.val) b.f = r.val.count; b.e = '';
+        }
+        const d = Math.floor(b.d);
+        up[b.k] = { n: b.n, tb: b.tb, d, s: GS.score(d, b.f), e: b.e, f: b.f, t: Math.round(now) };
+      }
+      if (Object.keys(up).length) await db.update(P('players'), up);
+    }
+  }
+})();
+</script>
+</body>
+</html>
